@@ -1,64 +1,118 @@
-# Locker
+<div align="center">
 
-A dark desktop app for Windows with a notch at the top of your screen, like a phone's Dynamic Island.
-Hover over it to see your timers, notes, checklists, apps, shortcuts and live PC stats, without opening anything.
+# 🔒 Locker
 
-## Download
+**A notch for your Windows PC, like a phone's Dynamic Island.**
+Hover over the top of your screen to see your timers, notes, checklists, apps, shortcuts and live PC stats,
+without opening anything.
 
-**[Get the latest Locker-Setup.exe](../../releases/latest)**, double-click it, and Locker opens.
-No admin password needed. Windows 10 or 11, 64-bit.
+[**⬇ Download for Windows**](https://github.com/mo-alsh/locker/releases/latest) &nbsp;·&nbsp; [How to use it](docs/GUIDE.md) &nbsp;·&nbsp; Free and open source
 
-Locker is not code-signed, so the first time Windows may say "Windows protected your PC".
-Click **More info**, then **Run anyway**.
+![The Locker notch open on the Main page](docs/screenshots/notch-main.png)
+
+</div>
+
+## Download and install
+
+1. Go to the **[latest release](https://github.com/mo-alsh/locker/releases/latest)**.
+2. Under **Assets**, click **Locker-Setup.exe** to download it.
+3. Open the downloaded file.
+4. If Windows says **"Windows protected your PC"**, click **More info**, then **Run anyway**.
+   This shows because Locker is not code-signed (signing costs money), not because anything is wrong.
+5. Pick your options (desktop shortcut, start with Windows) and click **Install**. No admin password is needed.
+6. Locker opens and asks for your name and subjects. You can skip this.
+7. Move your mouse to the **top middle of your screen**. The notch opens.
+
+Prefer not to install? Download **Locker-portable.zip** instead, unzip it anywhere and run `Locker.exe`.
+
+Works on Windows 10 and 11 (64-bit).
+
+**New to Locker?** The **[full guide](docs/GUIDE.md)** walks through everything step by step.
 
 ## What it does
 
-- **The notch:** sits at the top of your screen. Hover to open it, scroll to move between pages.
-  Attach it to the top edge or let it float. Pick its size, see-through level and colours.
-- **When it is closed:** the small pill shows your timer, or cycles through CPU, GPU and memory use,
-  network speed, and the time and date.
-- **Pages in the notch:** your favourite apps, keyboard shortcuts (snip, undo, lock, volume...), a checklist,
-  notes in tabs like a browser, study widgets, and PC widgets for CPU, GPU, memory, Wi-Fi speed,
-  disk space and battery.
-- **Study Hub:** a study timer and log, Pomodoro, a chapter tracker for your book, and countdowns to your exams.
-- **Lists & Notes:** checklists and notes, also editable straight from the notch.
-- **PC Cleaner:** sorts your Downloads folder and finds big and duplicate files. It always asks before it changes anything.
-- **Home:** your streak, badges, a quote of the day and two quick break games.
+### The notch
 
-The first time it opens, Locker asks for your name, subjects and an exam date. Everything is optional.
+A small pill sits at the top of your screen. Hover over it and it opens into the notch. Scroll to move
+between its pages. It can be attached to the top edge or float like an island.
 
-## Your data
+| Attached to the top | Floating |
+|---|---|
+| ![The pill attached to the top](docs/screenshots/pill-attached.png) | ![The pill floating](docs/screenshots/pill-floating.png) |
 
-Everything stays on your PC in `%USERPROFILE%\.locker\data`. No accounts, no cloud.
-To back up, copy that folder. **Settings → Factory reset** starts Locker fresh; it moves your data into
-a backup folder first instead of deleting it.
+When no timer is running, the pill takes turns showing the time, CPU, GPU and memory use, and network speed.
 
-## Run from the source code
+### Checklists and notes, straight from the notch
+
+Type a task and press Enter. Click it to tick it off. Scroll down, or click the second dot on the right,
+for your notes, which open in tabs like a web browser. No window opens: you type right in the notch.
+
+| Checklist | Notes in tabs |
+|---|---|
+| ![The checklist in the notch](docs/screenshots/notch-checklist.png) | ![Notes in tabs in the notch](docs/screenshots/notch-notes.png) |
+
+### Live PC stats
+
+CPU, GPU and memory use, Wi-Fi or network speed, free disk space, and battery or power.
+
+| PC page | Today page |
+|---|---|
+| ![CPU, GPU, memory and disk widgets](docs/screenshots/notch-pc.png) | ![Study time, streak, Pomodoro, quote, network and power](docs/screenshots/notch-today.png) |
+
+### Shortcuts and apps
+
+One click to snip, open Task Manager, show the desktop, lock your PC, undo, change the volume and more.
+Hover over one for a moment to see its name. Add your favourite apps to the **Apps** page and make your
+own shortcuts for any key combination, app, file or website.
+
+![The Shortcuts page](docs/screenshots/notch-shortcuts.png)
+
+### The Locker window
+
+Open it from the Start menu, the tray icon near the clock, or press **Ctrl+Alt+M**.
+
+| Home | Study Hub |
+|---|---|
+| ![Home: streak, study time and badges](docs/screenshots/app-home.png) | ![Study Hub: study timer and history](docs/screenshots/app-study.png) |
+| **Lists & Notes** | **PC Cleaner** |
+| ![Lists and Notes page](docs/screenshots/app-lists-notes.png) | ![PC Cleaner page](docs/screenshots/app-cleaner.png) |
+| **Notch & Shortcuts** | **Settings** |
+| ![The notch layout editor](docs/screenshots/app-notch-settings.png) | ![Settings: name, startup and colours](docs/screenshots/app-settings.png) |
+
+- **Home:** your study streak, time studied this week, badges, a quote of the day and two quick break games.
+- **Study Hub:** a study timer with a full history, Pomodoro, a chapter tracker for your book, and countdowns to exams.
+- **Lists & Notes:** every checklist and note, with more room than the notch.
+- **PC Cleaner:** sorts your Downloads folder into folders (with undo) and finds large and duplicate files.
+  It never deletes anything without asking, and even then files go to the Recycle Bin.
+- **Notch & Shortcuts:** arrange the notch's pages, make your own shortcuts, and run several timers.
+- **Settings:** your name and subjects, start with Windows, theme colours, hotkey and factory reset.
+
+## Your data stays on your PC
+
+No account, no cloud, no tracking. Everything is saved in `%USERPROFILE%\.locker\data`.
+To back up, copy that folder. **Settings → Factory reset** starts Locker fresh, and moves your old data
+into a backup folder instead of deleting it.
+
+## For developers
+
+<details>
+<summary>Run from source, run the tests, build the installer</summary>
 
 Needs [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`).
 
 ```powershell
-.\setup.bat
+.\setup.bat                     # makes a Python environment in %USERPROFILE%\.locker and adds shortcuts
+python -m pytest                # the tests
+powershell -ExecutionPolicy Bypass -File packaging\build.ps1   # builds dist\Locker\Locker.exe and a portable zip
 ```
 
-This makes a Python environment in `%USERPROFILE%\.locker` and adds Locker to the Start menu and desktop.
+`build.ps1` also makes `dist\Locker-Setup.exe` if [Inno Setup](https://jrsoftware.org/isinfo.php) is installed.
+Pushing a tag such as `v1.0.1` makes GitHub build both and publish a release.
 
-Run the tests:
+Made with Python 3.12, PySide6 (Qt) and SQLite.
 
-```powershell
-python -m pytest
-```
+</details>
 
-## Build the installer
+## Licence
 
-```powershell
-powershell -ExecutionPolicy Bypass -File packaging\build.ps1
-```
-
-This makes `dist\Locker\Locker.exe` and `dist\Locker-portable.zip`, plus `dist\Locker-Setup.exe` if
-[Inno Setup](https://jrsoftware.org/isinfo.php) is installed. Pushing a tag like `v1.0.0` to GitHub builds
-both on GitHub and publishes them as a release.
-
-## Made with
-
-Python 3.12, PySide6 (Qt) and SQLite. MIT licence.
+MIT. Free to use, change and share.
