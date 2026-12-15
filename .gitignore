@@ -1,0 +1,16 @@
+# Personal data and local tools: never uploaded
+data/
+backup */
+venv/
+python/
+.build-venv/
+*.ico
+*.lnk
+apparatus.*
+
+# Build output
+build/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/

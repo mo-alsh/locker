@@ -1,0 +1,56 @@
+# Builds Locker-Setup.exe and Locker-portable.zip on GitHub's Windows machines.
+# Pushing a tag such as v1.0.0 also publishes them as a release people can download.
+name: Build Locker
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: python -m pip install -r requirements.txt -r requirements-build.txt
+
+      - name: Run the tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q -p no:cacheprovider
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          ./packaging/build.ps1 -Python python -Version $version
+          if (-not (Test-Path dist/Locker-Setup.exe)) { throw 'Locker-Setup.exe was not built' }
+
+      - name: Keep the files from this build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Locker
+          path: |
+            dist/Locker-Setup.exe
+            dist/Locker-portable.zip
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create $env:GITHUB_REF_NAME dist/Locker-Setup.exe dist/Locker-portable.zip
+          --title "Locker $env:GITHUB_REF_NAME" --notes-file packaging/release-notes.md
