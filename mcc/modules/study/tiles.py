@@ -1,11 +1,11 @@
 """Study Hub widgets for the notch."""
-from datetime import date
+from datetime import datetime
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMenu, QPushButton
 
 from ...core import profile, ui
-from ...core.tiles import Tile, hm, hrow, ibtn, set_ibtn, text
+from ...core.tiles import Tile, btn, hm, hrow, ibtn, set_ibtn, text
 from ...core.timers import clock
 from . import countdown, logic
 
@@ -129,29 +129,42 @@ class DeadlineTile(Tile):
     heading = "Next deadline"
     icon = "@calendar"
     opens = "study"
-    every = 60
+    every = 30
 
     def build(self):
         countdown.setup(self.db)
         self.big = text("", 24, bold=True)
         self.small = text("", 12, ui.MUTED)
+        self.add_b = btn("+  Add deadline", self.add)
         self.lay.addWidget(self.big)
         self.lay.addWidget(self.small)
+        self.lay.addWidget(hrow(self.add_b))
+
+    def add(self):
+        page = self.page("study")
+        self.app.show_page("study")
+        self.app.bring_up()
+        if page:
+            page.add_deadline()
 
     def refresh(self):
-        today = date.today()
-        ahead = [d for d in countdown.all_deadlines(self.db) if d["day"] >= today.isoformat()]
+        now = datetime.now()
+        ahead = countdown.upcoming(self.db, now)
+        self.add_b.setVisible(not ahead)
+        self.big.setVisible(bool(ahead))
         if not ahead:
-            self.big.setText("None set")
-            self.small.setText("Add one in Study Hub › Countdowns")
+            self.head.setText(self.heading)
+            self.small.setText("No deadline yet. Add an exam or due date to count down to it.")
+            self.small.setWordWrap(True)
             return
         d = ahead[0]
-        day = date.fromisoformat(d["day"])
-        n = (day - today).days
+        due = countdown.when(d)
+        n = (due - now).total_seconds() / 86400
         self.head.setText(d["name"])
-        self.big.setText(countdown.left_text(day))
+        self.big.setText(countdown.days_hours(due, now))
         self.big.setStyleSheet(f"font-size:24px;font-weight:700;color:{ui.BAD if n <= 3 else ui.WARN if n <= 14 else ui.TEXT};")
-        self.small.setText(f"{day:%a} {day.day} {day:%b %Y}" + (f" · then {ahead[1]['name']}" if len(ahead) > 1 else ""))
+        self.small.setWordWrap(False)
+        self.small.setText(f"{due:%a} {due.day} {due:%b} at {due:%H:%M}" + (f" · then {ahead[1]['name']}" if len(ahead) > 1 else ""))
 
 
 class PomodoroTile(Tile):

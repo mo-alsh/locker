@@ -1,7 +1,7 @@
 # Builds Locker into dist\Locker\Locker.exe, a portable zip, and (if Inno Setup is installed) Locker-Setup.exe.
 #   powershell -ExecutionPolicy Bypass -File packaging\build.ps1               # makes its own build environment
 #   powershell -ExecutionPolicy Bypass -File packaging\build.ps1 -Python python  # uses a Python that has the packages
-param([string]$Python = "", [string]$Version = "1.0.0")
+param([string]$Python = "", [string]$Version = "1.1.0")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -24,7 +24,7 @@ if ($LASTEXITCODE) { throw 'Could not make the icon.' }
 
 # mcc's pages are found at run time, so every one of its modules is bundled.
 & $Python -m PyInstaller --noconfirm --clean --windowed --name Locker --icon (Join-Path $root 'build\locker.ico') `
-    --collect-submodules mcc --distpath dist --workpath build\pyinstaller --specpath build (Join-Path $root 'launch.pyw')
+    --collect-submodules mcc --collect-all winrt --collect-submodules pycaw --distpath dist --workpath build\pyinstaller --specpath build (Join-Path $root 'launch.pyw')
 if ($LASTEXITCODE) { throw 'PyInstaller failed.' }
 
 Compress-Archive -Path dist\Locker -DestinationPath dist\Locker-portable.zip -Force

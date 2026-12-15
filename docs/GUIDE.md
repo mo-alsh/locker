@@ -11,14 +11,15 @@ Everything you need, step by step. New here? Start with **[Install Locker](#1-in
 4. [Checklists in the notch](#4-checklists-in-the-notch)
 5. [Notes in the notch](#5-notes-in-the-notch)
 6. [Timers and study time](#6-timers-and-study-time)
-7. [Apps and shortcuts](#7-apps-and-shortcuts)
-8. [Change what is on the notch](#8-change-what-is-on-the-notch)
-9. [Make the notch look how you like](#9-make-the-notch-look-how-you-like)
-10. [Study Hub](#10-study-hub)
-11. [PC Cleaner](#11-pc-cleaner)
-12. [Settings, backup and factory reset](#12-settings-backup-and-factory-reset)
-13. [Update or uninstall](#13-update-or-uninstall)
-14. [Problems and fixes](#14-problems-and-fixes)
+7. [Music, Performance and Snips](#7-music-performance-and-snips)
+8. [Apps and shortcuts](#8-apps-and-shortcuts)
+9. [Change what is on the notch](#9-change-what-is-on-the-notch)
+10. [Make the notch look how you like](#10-make-the-notch-look-how-you-like)
+11. [Study Hub](#11-study-hub)
+12. [PC Cleaner](#12-pc-cleaner)
+13. [Settings, backup and factory reset](#13-settings-backup-and-factory-reset)
+14. [Update or uninstall](#14-update-or-uninstall)
+15. [Problems and fixes](#15-problems-and-fixes)
 
 ---
 
@@ -49,7 +50,7 @@ and run `Locker.exe` from the folder.
 2. **Find the notch.** Look at the top middle of your screen for a small dark pill showing the time.
 3. **Open it.** Move your mouse onto the pill. It opens into the notch.
 4. **Move between pages.** Scroll your mouse wheel over the notch, or click the page names along the top:
-   **Main, Apps, Shortcuts, Lists, Today, PC**.
+   **Main, Apps, Shortcuts, Lists, Snips, Performance, Music**.
 5. **Close it.** Move your mouse away, or press **Esc**.
 6. **Open the Locker window.** Press **Ctrl+Alt+M**, click the padlock icon near the clock, or search
    "Locker" in the Start menu. Press Ctrl+Alt+M again to hide it.
@@ -115,9 +116,44 @@ and see every running timer. Timers keep going even if you restart your PC.
 a subject, then click the lime **▶**. Use the pause button for a break, and **■** to finish and save. The time is
 added to your study history and your streak.
 
-**Pomodoro:** the **Today** page has a Pomodoro widget. Click **▶** for 25 minutes of focus, then a short break.
+**Pomodoro:** add the Pomodoro widget to any page (see [section 9](#9-change-what-is-on-the-notch)), or use
+**Study Hub → Pomodoro**. Click **▶** for 25 minutes of focus, then a short break.
 
-## 7. Apps and shortcuts
+**Count down to a deadline:** on the **Main** page, click **Add deadline**. Type its name, pick the date and time,
+and click **Start countdown**. The Main page then shows how long is left in days and hours, for example
+"12 days 5 hours", and turns orange two weeks before and red three days before.
+
+## 7. Music, Performance and Snips
+
+**Music**
+
+![The Music page](screenshots/notch-music.png)
+
+1. Play music or a video in any app: Spotify, YouTube in a browser, Media Player and more.
+2. Open the notch and go to **Music**. You see the song, the artist, the album art and which app is playing.
+3. Click the lime button to play or pause, and the arrows for the previous or next song.
+4. **−10s** and **+10s** jump back or ahead 10 seconds. You can also click or drag the bar to any point.
+5. Drag the volume slider to change your PC's volume, or click the speaker to mute.
+
+Nothing playing? The buttons still send play, pause and skip to your PC, like the media keys on a keyboard.
+Some apps do not let others jump around in a song; then the bar and the 10-second buttons are greyed out.
+
+**Performance**
+
+![The Performance page](screenshots/notch-performance.png)
+
+How hard your PC is working right now: CPU, GPU and memory use, Wi-Fi or network speed, free disk space,
+and battery or power. The rings turn orange, then red, when something is nearly full.
+
+**Snips**
+
+![The Snips page](screenshots/notch-snips.png)
+
+- **Snip & save:** draw around part of your screen. The picture is copied and also saved as a file.
+- **Snips folder:** opens the folder where those pictures are saved.
+- **Clipboard history:** everything you copied recently (Windows + V).
+
+## 8. Apps and shortcuts
 
 **Your apps in the notch:**
 
@@ -137,9 +173,10 @@ added to your study history and your streak.
 3. Click **Test it** to try it, then **Save shortcut**.
 4. Pick it in **All shortcuts** and click **Add to notch**.
 
-**Pin anything quickly:** on any page of the Locker window, click **Pin to notch** at the bottom left.
+**Pin anything quickly:** on any page of the Locker window, click **Pin to notch** at the bottom left. If the page
+you are looking at is full, it goes on a page called **Pinned**, so it never lands on a page about something else.
 
-## 8. Change what is on the notch
+## 9. Change what is on the notch
 
 ![The notch layout editor](screenshots/app-notch-settings.png)
 
@@ -157,7 +194,7 @@ Click the gear on the notch, or go to **Notch & Shortcuts → Notch layout**. Th
 quote of the day, CPU, GPU, memory, Wi-Fi/network speed, disk space, power and battery, and your Downloads
 file count.
 
-## 9. Make the notch look how you like
+## 10. Make the notch look how you like
 
 In **Notch & Shortcuts → Notch layout**, scroll down to **Settings**:
 
@@ -173,7 +210,7 @@ In **Notch & Shortcuts → Notch layout**, scroll down to **Settings**:
 **Colours:** go to **Settings → Theme colours**. The top row changes the main colour (buttons, outlines,
 selected items). **Background** tints every panel and the notch. **Pick any colour** gives you a colour picker.
 
-## 10. Study Hub
+## 11. Study Hub
 
 ![Study Hub](screenshots/app-study.png)
 
@@ -185,10 +222,10 @@ selected items). **Background** tints every panel and the notch. **Pick any colo
 - **Chapters:** type your book's name and how many chapters it has, then click **Save**. Tick **Read**,
   **Notes** and **Questions** for each chapter. **Paste chapter titles…** fills in every title at once from a
   copied contents page.
-- **Countdowns:** name an exam or deadline, pick its date and click **Start countdown**. The next one shows on
-  the notch's Main page and turns red as it gets close.
+- **Countdowns:** name an exam or deadline, pick its date and time, and click **Start countdown**. The next one
+  shows on the notch's Main page in days and hours, and turns red as it gets close.
 
-## 11. PC Cleaner
+## 12. PC Cleaner
 
 ![PC Cleaner](screenshots/app-cleaner.png)
 
@@ -199,20 +236,20 @@ selected items). **Background** tints every panel and the notch. **Pick any colo
 - To remove files, tick them and click **Move ticked to Recycle Bin…**. Locker always asks first, and files go
   to the Recycle Bin, so you can still get them back.
 
-## 12. Settings, backup and factory reset
+## 13. Settings, backup and factory reset
 
 ![Settings](screenshots/app-settings.png)
 
 - **About me:** your name and subjects. Click **Save**.
 - **Startup:** start Locker quietly with Windows.
-- **Theme colours:** see [section 9](#9-make-the-notch-look-how-you-like).
+- **Theme colours:** see [section 10](#10-make-the-notch-look-how-you-like).
 - **Global hotkey:** the key that opens the Locker window. Pick another if Ctrl+Alt+M is used by another app.
 - **Back up:** everything is saved in `%USERPROFILE%\.locker\data`. Copy that folder somewhere safe.
 - **Factory reset:** click **Factory reset…** and confirm. Locker closes, moves all your data into a
   **backup** folder next to it, and opens again like new. Nothing is deleted. To undo it, quit Locker, then
   move that backup folder back and rename it to `data`.
 
-## 13. Update or uninstall
+## 14. Update or uninstall
 
 **Update:** download the newest **Locker-Setup.exe** from the [releases page](https://github.com/mo-alsh/locker/releases/latest) and run it.
 It installs over the old version and keeps your data.
@@ -221,7 +258,7 @@ It installs over the old version and keeps your data.
 **Uninstall**. Your data in `%USERPROFILE%\.locker` is kept, in case you come back. Delete that folder
 yourself if you want it gone.
 
-## 14. Problems and fixes
+## 15. Problems and fixes
 
 **"Windows protected your PC" when installing.** Click **More info**, then **Run anyway**. See
 [Install Locker](#1-install-locker).
@@ -242,6 +279,6 @@ key in **Settings → Global hotkey**.
 then the GPU widget stays empty.
 
 **The welcome screen asked for my details again.** That only happens on a fresh start, for example after a
-factory reset. Your old data is in the backup folder (see [section 12](#12-settings-backup-and-factory-reset)).
+factory reset. Your old data is in the backup folder (see [section 13](#13-settings-backup-and-factory-reset)).
 
 **Something else?** [Open an issue](https://github.com/mo-alsh/locker/issues) and describe what happened.

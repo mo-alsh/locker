@@ -1,7 +1,5 @@
 """Where things live on disk."""
-import logging
 import os
-import shutil
 import sys
 import time
 from datetime import datetime
@@ -12,7 +10,6 @@ APP_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().pa
 
 # Kept outside AppData on purpose, so every launcher sees the same files.
 HOME_DIR = Path.home() / ".locker"
-OLD_DATA = Path.home() / ".mos-command-center" / "data"   # from before the app was called Locker
 RESET_FLAG = "factory-reset-requested"
 
 
@@ -24,8 +21,8 @@ def data_dir() -> Path:
 
 def prepare():
     """Runs once at start, before anything opens the data folder.
-    Finishes a factory reset you asked for, or brings your data over from before the rename.
-    Returns "reset", "copied" or None."""
+    Finishes a factory reset you asked for. Every new copy of Locker starts empty.
+    Returns "reset" or None."""
     if os.environ.get("MCC_DATA"):
         return None
     d = HOME_DIR / "data"
@@ -43,13 +40,6 @@ def prepare():
                 return None
         flag.unlink(missing_ok=True)
         return "reset"
-    if not d.exists() and (OLD_DATA / "mcc.db").exists():
-        try:
-            shutil.copytree(OLD_DATA, d, ignore=shutil.ignore_patterns("*.log"))
-            return "copied"                             # copied, never moved: the old folder stays as it was
-        except OSError:
-            logging.exception("Could not copy the old data")
-            shutil.rmtree(d, ignore_errors=True)
     return None
 
 

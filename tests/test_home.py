@@ -56,7 +56,7 @@ def test_whole_app_loads_every_module(qapp, monkeypatch):
     assert w.notch is not None and w.notch.isVisible()
     w.show_page("cleaner")
     w.pin({"w": "cleaner.downloads"}, "Downloads")              # every page is full, so a new page
-    assert "Page 7" in w.hint.text() and w.notch.stack.count() == 7
+    assert "Pinned" in w.hint.text() and w.notch.stack.count() == 8
     w.quit()
 
 

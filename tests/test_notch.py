@@ -20,8 +20,8 @@ def test_layout_places_widgets_two_wide():
 def test_default_layout_fits_and_everything_exists(db):
     widgets, scs = registry.widgets(), shortcuts.all_shortcuts(db)
     cfg = logic.config(db)
-    assert [p["name"] for p in cfg["pages"]] == ["Main", "Apps", "Shortcuts", "Lists", "Today", "PC"]
-    assert [logic.kind(p) for p in cfg["pages"]] == [None, "apps", None, "lists", None, None]
+    assert [p["name"] for p in cfg["pages"]] == ["Main", "Apps", "Shortcuts", "Lists", "Snips", "Performance", "Music"]
+    assert [logic.kind(p) for p in cfg["pages"]] == [None, "apps", None, "lists", None, None, "music"]
     for p in cfg["pages"]:
         assert logic.fits(p["items"]), p["name"]
         for it in p["items"]:
@@ -29,9 +29,10 @@ def test_default_layout_fits_and_everything_exists(db):
     # Widgets come from every part of Locker.
     assert {w["module_id"] for w in widgets.values()} >= {"home", "study", "cleaner", "notch"}
     assert not any(k.startswith(("gym.", "arabic.")) for k in widgets)
-    for p in cfg["pages"]:                                         # no empty spaces on the grid pages
-        assert logic.kind(p) or logic.spaces_used(p["items"]) == logic.COLS * logic.ROWS, p["name"]
-    assert all(w in [i for p in cfg["pages"] for i in p["items"]] for w in logic.PC)
+    page = {p["name"]: p["items"] for p in cfg["pages"]}            # one kind of thing per page
+    assert all("s" in i for i in page["Shortcuts"]) and page["Snips"] == logic.SNIPS
+    assert page["Performance"] == logic.PERFORMANCE
+    assert not any(i.get("w", "").startswith("pc.") for n, items in page.items() if n != "Performance" for i in items)
 
 
 def test_editing_pages(db):
@@ -40,9 +41,17 @@ def test_editing_pages(db):
         logic.add(cfg, 0, {"s": "snip"})                          # already there
     with pytest.raises(ValueError):
         logic.add(cfg, 0, {"w": "home.quote"})                    # Main is full
-    assert logic.add_anywhere(cfg, {"w": "home.quote"}) == 4      # already on Today
-    i = logic.add_anywhere(cfg, {"w": "cleaner.downloads"})
-    assert cfg["pages"][i]["name"] == "Page 7"                    # all full, so a new page
+    i = logic.add_anywhere(cfg, {"w": "home.quote"})              # Main is full: a Pinned page, never Snips
+    assert i == 7 and cfg["pages"][i]["name"] == "Pinned" and logic.SNIPS == cfg["pages"][4]["items"]
+    assert logic.add_anywhere(cfg, {"w": "home.quote"}) == 7      # already there
+    for w in ("study.today", "study.pomodoro", "home.streaks", "study.session"):
+        assert logic.add_anywhere(cfg, {"w": w}) == (7 if w != "study.session" else 0)   # the timer is on Main
+    assert logic.add_anywhere(cfg, {"s": "lock"}, prefer=4) == 2   # already on Shortcuts
+    assert logic.add_anywhere(cfg, {"s": "mute"}, prefer=4) == 4   # the page you are looking at, if it has room
+    for w in ("cleaner.downloads", "x1"):
+        assert logic.add_anywhere(cfg, {"w": w}) == 7               # Pinned is now full
+    i = logic.add_anywhere(cfg, {"w": "x2"})
+    assert cfg["pages"][i]["name"] == "Pinned 2"                  # the first Pinned page is full
     assert logic.add_anywhere(cfg, {"s": "notepad"}, prefer=i) == i
     assert logic.move(cfg, i, 1, -1) == 0
     logic.rename_page(cfg, i, "  Extra  ")
@@ -123,7 +132,7 @@ def test_notch_window(qapp, db, monkeypatch):
     clock_icon = icons.GLYPHS["timer"]
     assert n.isVisible() and n.height() == 30 and clock_icon in n.pill.text()
     assert clock_icon in n.live.text() and "</span> 1:" in n.live.text()   # also shown while open
-    assert n.stack.count() == 6 and len(n.tab_buttons()) == 6
+    assert n.stack.count() == 7 and len(n.tab_buttons()) == 7
     n.expand()
     n.anim.stop()
     n.setGeometry(n.target())
@@ -160,7 +169,7 @@ def test_notch_window(qapp, db, monkeypatch):
 def test_customise_page(qapp, db, make_page):
     page = make_page(NotchPage)
     lay, sc = page.layout_tab, page.shortcuts_tab
-    assert lay.editor.tabs.count() == 6 and lay.editor.grid.count() == 8      # Main is full: 8 tiles, no ＋
+    assert lay.editor.tabs.count() == 7 and lay.editor.grid.count() == 8      # Main is full: 8 tiles, no ＋
     lay.pick_page(2)
     lay.add({"w": "cleaner.downloads"})
     assert "full" in lay.msg.text()

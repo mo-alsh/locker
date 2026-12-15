@@ -1,3 +1,10 @@
+## What's new in 1.1
+
+- **Music page:** see what's playing in any app, with album art. Play, pause, skip, jump back or ahead 10 seconds, and change the volume.
+- **Performance page:** CPU, GPU, memory, network, disk space and power together on one page.
+- **Tidier notch:** one kind of thing per page. Shortcuts has only shortcuts, Snips has Snip & save, your Snips folder and clipboard history. The Today page is gone. Things you pin go to a Pinned page when the one you're on is full.
+- **Deadlines in days and hours,** with a time of day. With no deadline set, the notch shows an **Add deadline** button.
+- **Every new copy starts empty.** Nothing is ever brought in from other apps.
 ## Download
 
 - **Locker-Setup.exe**: the normal installer. Double-click it. No admin password needed.

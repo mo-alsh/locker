@@ -34,7 +34,8 @@ Works on Windows 10 and 11 (64-bit).
 ### The notch
 
 A small pill sits at the top of your screen. Hover over it and it opens into the notch. Scroll to move
-between its pages. It can be attached to the top edge or float like an island.
+between its pages: **Main, Apps, Shortcuts, Lists, Snips, Performance and Music**. It can be attached to
+the top edge or float like an island.
 
 | Attached to the top | Floating |
 |---|---|
@@ -51,21 +52,35 @@ for your notes, which open in tabs like a web browser. No window opens: you type
 |---|---|
 | ![The checklist in the notch](docs/screenshots/notch-checklist.png) | ![Notes in tabs in the notch](docs/screenshots/notch-notes.png) |
 
-### Live PC stats
+### Music controls
 
-CPU, GPU and memory use, Wi-Fi or network speed, free disk space, and battery or power.
+See what is playing in any app (Spotify, YouTube in a browser, Media Player and more), with the album art.
+Play, pause, skip to the next or previous song, jump back or ahead 10 seconds, drag to any point, and
+change or mute your PC's volume.
 
-| PC page | Today page |
-|---|---|
-| ![CPU, GPU, memory and disk widgets](docs/screenshots/notch-pc.png) | ![Study time, streak, Pomodoro, quote, network and power](docs/screenshots/notch-today.png) |
+![The Music page](docs/screenshots/notch-music.png)
 
-### Shortcuts and apps
+### Performance
 
-One click to snip, open Task Manager, show the desktop, lock your PC, undo, change the volume and more.
+CPU, GPU and memory use, Wi-Fi or network speed, free disk space, and battery or power, all on one page.
+
+![CPU, GPU, memory, network, disk and power widgets](docs/screenshots/notch-performance.png)
+
+### Deadlines
+
+Add an exam or due date and the Main page counts down to it in days and hours, turning orange, then red,
+as it gets close (see the picture at the top). Nothing is set up for you: click **Add deadline** to add your own.
+
+### Shortcuts, snips and apps
+
+One click to open Task Manager, show the desktop, lock your PC, undo, select all and more. The **Snips** page
+has Snip & save, your Snips folder, and your clipboard history.
 Hover over one for a moment to see its name. Add your favourite apps to the **Apps** page and make your
 own shortcuts for any key combination, app, file or website.
 
-![The Shortcuts page](docs/screenshots/notch-shortcuts.png)
+| Shortcuts | Snips |
+|---|---|
+| ![The Shortcuts page](docs/screenshots/notch-shortcuts.png) | ![The Snips page](docs/screenshots/notch-snips.png) |
 
 ### The Locker window
 

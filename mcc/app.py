@@ -282,12 +282,6 @@ def main():
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     db = Database()
-    if happened == "copied":                        # your data from before the rename: keep your chapters
-        db.set("setup_done", True)
-        most = db.value("SELECT MAX(num) FROM chapters WHERE num>0", default=0) if db.one(
-            "SELECT 1 FROM sqlite_master WHERE name='chapters'") else 0
-        if most and db.get("chapters_count") is None:
-            db.set("chapters_count", most)
     ui.set_accent(db.get("accent") or ui.DEFAULT_ACCENT)
     ui.apply(app)
 

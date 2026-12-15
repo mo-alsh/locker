@@ -138,11 +138,13 @@ class PageEditor(QFrame):
         ui.clear(self.grid)
         kind = logic.kind(cfg["pages"][page])
         if kind:
-            what = ("your apps with their own icons. Open the notch and use Add and Edit on that page, "
-                    "or right-click an app to move or remove it." if kind == "apps" else
-                    "your checklist and newest notes. Click a task in the notch to tick it. "
-                    "Write and edit lists and notes on the Lists & Notes page.")
-            note = QPushButton(f"{icons.glyph('@apps' if kind == 'apps' else '@tasks')}\n\nThis page shows {what}")
+            what = {"apps": "your apps with their own icons. Open the notch and use Add and Edit on that page, "
+                            "or right-click an app to move or remove it.",
+                    "lists": "your checklist and newest notes. Click a task in the notch to tick it. "
+                             "Write and edit lists and notes on the Lists & Notes page.",
+                    "music": "what is playing in any app, like Spotify or YouTube, with play, pause, skip, "
+                             "jump back or ahead, and the volume."}[kind]
+            note = QPushButton(f"{icons.glyph(logic.KIND_ICONS[kind])}\n\nThis page shows {what}")
             note.setObjectName("cell")
             note.setStyleSheet(f"font-family:'Segoe UI','{icons.FONT}';font-size:13px;color:{ui.MUTED};padding:16px;")
             note.setEnabled(False)
@@ -470,7 +472,7 @@ class LayoutTab(QWidget):
         kinds = {logic.kind(p) for p in self.cfg["pages"]}
         for k, name in logic.KINDS.items():
             if k not in kinds:
-                menu.addAction(icons.qicon("@apps" if k == "apps" else "@tasks", 16), f"Add the {name} page",
+                menu.addAction(icons.qicon(logic.KIND_ICONS[k], 16), f"Add the {name} page",
                                lambda k=k: self.new_special(k))
         menu.addAction(icons.qicon("@delete", 16, ui.BAD), "Delete page", self.delete_page)
         menu.exec(anchor.mapToGlobal(anchor.rect().bottomLeft()))

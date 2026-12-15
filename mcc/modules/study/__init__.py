@@ -228,7 +228,7 @@ class StudyPage(ui.Page):
 
     def build(self):
         logic.setup(self.db)
-        tabs = QTabWidget()
+        tabs = self.tabs = QTabWidget()
         self.pomo = Pomodoro(self)
         self.session, self.countdown = SessionTab(self), CountdownTab(self)
         for w, t in ((self.session, "Study session"), (self.pomo, "Pomodoro"), (Chapters(self), "Chapters"),
@@ -236,6 +236,12 @@ class StudyPage(ui.Page):
             tabs.addTab(w, t)
         tabs.currentChanged.connect(lambda *_: self.refresh())
         self.body.addWidget(tabs)
+
+    def add_deadline(self):
+        """Opens Countdowns, ready to type a new deadline."""
+        self.tabs.setCurrentWidget(self.countdown)
+        self.countdown.reset()
+        self.countdown.name.setFocus()
 
     def refresh(self):
         self.pomo.draw()

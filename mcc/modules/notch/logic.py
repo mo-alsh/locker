@@ -14,14 +14,17 @@ OPEN_ON = ["Hover", "Click"]
 PILL_MIN, PILL_MAX = 70, 200                     # percent, the small notch's own slider
 OPACITY_MIN, OPACITY_MAX = 20, 100               # percent; 100 is solid
 STYLES = ["Attached to the top", "Floating"]      # floating is a rounded island with a gap above it
-KINDS = {"apps": "Apps", "lists": "Lists"}        # pages that show something of their own, not a grid
+KINDS = {"apps": "Apps", "lists": "Lists", "music": "Music"}   # pages that show something of their own, not a grid
+KIND_ICONS = {"apps": "@apps", "lists": "@tasks", "music": "@music"}
 APP_DUPES = {"explorer", "winsettings", "calc", "notepad", "claude"}   # these live on the Apps page now
-VERSION = 4
+VERSION = 5
 GONE = ("gym.", "arabic.")                        # widgets and shortcuts from parts taken out of the app
 GONE_SHORTCUTS = {"page.gym", "page.arabic"}
-PC = [{"w": f"pc.{k}"} for k in ("cpu", "gpu", "ram", "net", "disk", "power")]
-SPARE_SHORTCUTS = [{"s": s} for s in ("taskview", "start", "mute", "play", "cut", "snipsfolder", "screenshot",
-                                      "volup", "voldown", "emoji", "desktop")]
+PERFORMANCE = [{"w": f"pc.{k}"} for k in ("cpu", "gpu", "ram", "net", "disk", "power")]
+# Version 4 filled every empty space with these. Version 5 takes them back off the end of each page.
+FILLERS = PERFORMANCE + [{"s": s} for s in ("taskview", "start", "mute", "play", "cut", "snipsfolder", "screenshot",
+                                            "volup", "voldown", "emoji", "desktop")]
+SNIPS = [{"s": "snipsave"}, {"s": "snipsfolder"}, {"s": "clipboard"}]
 
 
 def dims(size):
@@ -45,13 +48,12 @@ DEFAULT = {
         {"name": "Main", "items": [{"w": "clock"}, {"w": "study.session"}, {"w": "timers"}, {"w": "study.deadline"},
                                    {"s": "snip"}, {"s": "copy"}, {"s": "paste"}, {"s": "clipboard"}]},
         {"name": "Apps", "kind": "apps", "items": []},
-        {"name": "Shortcuts", "items": [{"s": s} for s in ("snippingtool", "taskmgr", "desktop", "emoji", "lock", "screenshot",
-                                                           "undo", "redo", "selectall", "save", "volup", "voldown")]},
+        {"name": "Shortcuts", "items": [{"s": s} for s in ("snippingtool", "taskmgr", "desktop", "emoji", "lock", "taskview",
+                                                           "undo", "redo", "cut", "selectall", "save", "start")]},
         {"name": "Lists", "kind": "lists", "items": []},
-        {"name": "Today", "items": [{"w": "study.today"}, {"w": "home.streaks"}, {"w": "study.pomodoro"}, {"w": "home.quote"},
-                                    {"w": "pc.net"}, {"w": "pc.power"}]},
-        {"name": "PC", "items": [{"w": "pc.cpu"}, {"w": "pc.gpu"}, {"w": "pc.ram"}, {"w": "pc.disk"},
-                                 {"s": "taskview"}, {"s": "start"}, {"s": "mute"}, {"s": "play"}]},
+        {"name": "Snips", "items": SNIPS},
+        {"name": "Performance", "items": PERFORMANCE},
+        {"name": "Music", "kind": "music", "items": []},
     ],
 }
 
@@ -84,33 +86,38 @@ def upgrade(cfg, old=1):
         for p in cfg["pages"]:
             p["items"] = [i for i in p["items"] if not str(i.get("w", "")).startswith(GONE)
                           and i.get("s") not in GONE_SHORTCUTS]
-        fill_spaces(cfg)
+    if old < 5:
+        tidy(cfg)
     cfg["v"] = VERSION
 
 
-def fill_spaces(cfg):
-    """Fills the empty spaces on your grid pages: PC widgets first, then handy shortcuts,
-    never one that is already on the notch. PC widgets that do not fit get a PC page of their own."""
-    used = [i for p in cfg["pages"] for i in p["items"]]
-    widgets = [w for w in PC if w not in used]
-    spare = [s for s in SPARE_SHORTCUTS if s not in used]
+def tidy(cfg):
+    """Puts every page back in order, one kind of thing per page: shortcuts on Shortcuts, snips on
+    Snips, PC numbers on Performance, and a Music page. Today and PC pages are replaced."""
+    pages = []
     for p in cfg["pages"]:
+        name = p.get("name", "").strip().lower()
         if kind(p):
+            pages.append(p)
             continue
-        for w in list(widgets):
-            if fits(p["items"] + [w]):
-                p["items"].append(w)
-                widgets.remove(w)
-        for s in list(spare):
-            if fits(p["items"] + [s]):
-                p["items"].append(s)
-                spare.remove(s)
-    if widgets and len(cfg["pages"]) < MAX_PAGES:
-        page = {"name": "PC", "items": []}
-        for item in widgets + spare:
-            if fits(page["items"] + [item]):
-                page["items"].append(item)
-        cfg["pages"].append(page)
+        if name in ("today", "pc", "performance", "music"):
+            continue
+        items = [i for i in p["items"] if not str(i.get("w", "")).startswith("pc.")]
+        while items and items[-1] in FILLERS:       # what version 4 squeezed in at the end
+            items.pop()
+        if name == "snips":
+            items = copy.deepcopy(SNIPS)
+        p["items"] = items
+        pages.append(p)
+    names = {p.get("name", "").strip().lower() for p in pages}
+    kinds = {kind(p) for p in pages}
+    if "snips" not in names:
+        at = next((i + 1 for i, p in enumerate(pages) if kind(p) == "lists"), len(pages))
+        pages.insert(at, {"name": "Snips", "items": copy.deepcopy(SNIPS)})
+    pages.append({"name": "Performance", "items": copy.deepcopy(PERFORMANCE)})
+    if "music" not in kinds:
+        pages.append({"name": "Music", "kind": "music", "items": []})
+    cfg["pages"] = pages[:MAX_PAGES]
 
 
 def add_special_pages(cfg):
@@ -190,18 +197,17 @@ def add(cfg, page, item):
 
 
 def add_anywhere(cfg, item, prefer=0):
-    """Adds to the preferred page, else the first with room, else a new page.
-    Returns the page number used."""
-    order = [prefer] + [i for i in range(len(cfg["pages"])) if i != prefer]
-    for i in order:
-        if 0 <= i < len(cfg["pages"]) and not kind(cfg["pages"][i]):
-            p = cfg["pages"][i]
-            if item in p["items"]:
-                return i
-            if fits(p["items"] + [item]):
-                p["items"].append(item)
-                return i
-    add_page(cfg, "")
+    """Adds to the preferred page if it has room, else to a Pinned page, so things never land
+    on a page about something else (like Snips or Performance). Returns the page number used."""
+    for i, p in enumerate(cfg["pages"]):
+        if item in p["items"]:
+            return i
+    pinned = [i for i, p in enumerate(cfg["pages"]) if not kind(p) and p["name"].startswith("Pinned")]
+    for i in [prefer] + pinned:
+        if 0 <= i < len(cfg["pages"]) and not kind(cfg["pages"][i]) and fits(cfg["pages"][i]["items"] + [item]):
+            cfg["pages"][i]["items"].append(item)
+            return i
+    add_page(cfg, "Pinned" if not pinned else f"Pinned {len(pinned) + 1}")
     cfg["pages"][-1]["items"].append(item)
     return len(cfg["pages"]) - 1
 

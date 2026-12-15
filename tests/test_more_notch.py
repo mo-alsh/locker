@@ -17,11 +17,11 @@ def test_old_layout_gets_apps_and_lists_pages_once(db):
     db.set(logic.KEY, {"pages": [{"name": "Main", "items": [{"s": "explorer"}, {"s": "snip"}, {"s": "calc"}]},
                                  {"name": "More", "items": [{"s": "claude"}, {"s": "lock"}]}]})
     cfg = logic.config(db)
-    assert [p["name"] for p in cfg["pages"]] == ["Main", "Apps", "More", "Lists"]
+    assert [p["name"] for p in cfg["pages"]] == ["Main", "Apps", "More", "Lists", "Snips", "Performance", "Music"]
     assert cfg["pages"][0]["items"][0] == {"s": "snip"} and cfg["pages"][2]["items"][0] == {"s": "lock"}
     every = [i for p in cfg["pages"] for i in p["items"]]
     assert not any(i.get("s") in logic.APP_DUPES for i in every)                # apps live on the Apps page
-    assert all(i in every for i in logic.PC)                                     # empty spaces got the PC widgets
+    assert all(i in every for i in logic.PERFORMANCE)                            # the PC numbers have their own page
     logic.delete_page(cfg, 1)
     logic.save(db, cfg)
     assert "apps" not in {logic.kind(p) for p in logic.config(db)["pages"]}       # deleting it is respected

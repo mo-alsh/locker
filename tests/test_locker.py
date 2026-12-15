@@ -43,20 +43,14 @@ def test_real_readings_have_the_right_shape():
 def use_home(monkeypatch, tmp_path):
     monkeypatch.delenv("MCC_DATA", raising=False)
     monkeypatch.setattr(paths, "HOME_DIR", tmp_path / ".locker")
-    monkeypatch.setattr(paths, "OLD_DATA", tmp_path / ".mos-command-center" / "data")
     return tmp_path / ".locker" / "data", tmp_path / ".mos-command-center" / "data"
 
 
-def test_old_data_is_copied_once_and_never_moved(monkeypatch, tmp_path):
+def test_never_brings_in_data_from_the_old_app(monkeypatch, tmp_path):
     new, old = use_home(monkeypatch, tmp_path)
-    assert paths.prepare() is None and not new.exists()             # a brand new person: nothing to bring
     old.mkdir(parents=True)
     Database(old / "mcc.db").set("name", "Sam")
-    (old / "mcc.log").write_text("old log")
-    assert paths.prepare() == "copied"
-    assert Database(new / "mcc.db").get("name") == "Sam" and not (new / "mcc.log").exists()
-    assert (old / "mcc.db").exists()                                 # the old folder is left as it was
-    assert paths.prepare() is None                                   # only once
+    assert paths.prepare() is None and not new.exists()             # Locker always starts empty
 
 
 def test_factory_reset_puts_data_aside(monkeypatch, tmp_path):

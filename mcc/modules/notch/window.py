@@ -19,6 +19,7 @@ from ...core import icons, registry, shortcuts, snips, sysstats, timers, ui
 from ...core import tiles as tilekit
 from ...core.tiles import Tile, text
 from . import logic
+from .music import MusicPanel
 from .pages import AppsPanel, ListsPanel
 
 PAD, HEAD, GAP = 12, 32, 8
@@ -326,6 +327,11 @@ class Notch(QWidget):
             self.hide()
 
     def build_pages(self):
+        for panel in getattr(self, "panels", []):    # the Lists dots live on the notch itself, so remove them too
+            dots = getattr(panel, "dots", None)
+            if dots is not None:
+                dots.hide()
+                dots.deleteLater()
         while self.stack.count():
             w = self.stack.widget(0)
             self.stack.removeWidget(w)
@@ -340,7 +346,7 @@ class Notch(QWidget):
             special = logic.kind(p)
             if special:
                 try:
-                    panel = (AppsPanel if special == "apps" else ListsPanel)(self)
+                    panel = {"apps": AppsPanel, "lists": ListsPanel, "music": MusicPanel}[special](self)
                 except Exception:
                     logging.exception("Notch page %s failed", special)
                     panel = missing(p["name"])
