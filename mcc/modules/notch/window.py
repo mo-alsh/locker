@@ -228,6 +228,56 @@ def missing(what):
     return w
 
 
+class Grip(QWidget):
+    """The little handle on the right of the pill. Resting on it never opens the notch,
+    and dragging it slides the pill left or right along the top of the screen."""
+    WIDTH = 22
+
+    def __init__(self, notch):
+        super().__init__(notch)
+        self.notch, self.start = notch, None
+        self.setCursor(Qt.SizeHorCursor)
+        self.setToolTip("Drag to move the pill left or right")
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(ui.TEXT if self.underMouse() or self.start else ui.MUTED))
+        cx, cy, gap = self.width() / 2 - 2, self.height() / 2, 4.5
+        for dx in (-gap / 2, gap / 2):
+            for dy in (-gap, 0, gap):
+                p.drawEllipse(QRectF(cx + dx - 1.2, cy + dy - 1.2, 2.4, 2.4))
+
+    def enterEvent(self, e):
+        self.notch.hover.stop()                    # resting here never opens the notch
+        self.update()
+
+    def leaveEvent(self, e):
+        self.update()
+        if not self.start and not self.notch.expanded and self.notch.cfg["open_on"] == "Hover"                 and self.notch.geometry().contains(QCursor.pos()):
+            self.notch.hover.start()               # back onto the pill itself
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.LeftButton:
+            self.start = (e.globalPosition().x(), self.notch.cfg.get("x_offset", 0))
+            self.notch.hover.stop()
+
+    def mouseMoveEvent(self, e):
+        if self.start:
+            x0, off0 = self.start
+            self.notch.cfg["x_offset"] = self.notch.clamp_offset(round(off0 + e.globalPosition().x() - x0))
+            self.notch.place(animate=False)
+
+    def mouseReleaseEvent(self, e):
+        if self.start:
+            self.start = None
+            saved = logic.config(self.notch.db)
+            saved["x_offset"] = self.notch.cfg["x_offset"]
+            self.notch.db.set(logic.KEY, saved)
+            self.update()
+
+
 class Notch(QWidget):
     def __init__(self, app):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.WindowDoesNotAcceptFocus)
@@ -246,6 +296,7 @@ class Notch(QWidget):
         self.pill.setAlignment(Qt.AlignCenter)
         self.pill.setStyleSheet("font-size:13px;font-weight:600;")
         self.pill.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.grip = Grip(self)
 
         self.body = QWidget(self)
         self.body.hide()
@@ -290,7 +341,7 @@ class Notch(QWidget):
         self.hover = QTimer(self)
         self.hover.setSingleShot(True)
         self.hover.setInterval(HOVER_MS)
-        self.hover.timeout.connect(self.expand)
+        self.hover.timeout.connect(lambda: None if self.grip.underMouse() else self.expand())
         self.watch = QTimer(self)
         self.watch.setInterval(40)
         self.watch.timeout.connect(self.check_leave)
@@ -459,8 +510,17 @@ class Notch(QWidget):
             w = max(3 * self.pill_h, self.pill.sizeHint().width() + 2 * self.pill_pad)
             if self.showing_stats:
                 w = max(w, round(self.pill_h * 7.2))                  # steady width while the stats change
+            w += Grip.WIDTH
             h = self.pill_h
-        return QRect(scr.x() + (scr.width() - w) // 2, top, w, h)
+        middle = scr.x() + scr.width() // 2 + self.cfg.get("x_offset", 0)
+        x = max(scr.x(), min(scr.right() + 1 - w, middle - w // 2))
+        return QRect(x, top, w, h)
+
+    def clamp_offset(self, offset):
+        """Keeps the dragged pill on the screen."""
+        scr = QGuiApplication.primaryScreen().geometry()
+        room = max(0, (scr.width() - self.geometry().width()) // 2)
+        return max(-room, min(room, offset))
 
     def pill_hidden(self):
         """True when you turned the pill off. It still shows a "Timer done" or "Snip saved" message."""
@@ -468,7 +528,11 @@ class Notch(QWidget):
 
     def place(self, animate=True):
         r = self.target()
-        (self.body if self.expanded else self.pill).setGeometry(0, 0, r.width(), r.height())
+        if self.expanded:
+            self.body.setGeometry(0, 0, r.width(), r.height())
+        else:
+            self.pill.setGeometry(0, 0, r.width() - Grip.WIDTH, r.height())
+            self.grip.setGeometry(r.width() - Grip.WIDTH - 4, 0, Grip.WIDTH, r.height())
         self.place_dots()
         if animate and self.isVisible():
             self.anim.stop()
@@ -482,6 +546,7 @@ class Notch(QWidget):
 
     def settled(self):
         self.pill.setVisible(not self.expanded and not self.pill_hidden())
+        self.grip.setVisible(not self.expanded and not self.pill_hidden())
         self.update()
 
     def show_notch(self):
@@ -501,6 +566,7 @@ class Notch(QWidget):
         self.hover.stop()
         self.expanded, self.away_ms = True, 0
         self.pill.hide()
+        self.grip.hide()
         self.body.show()
         self.refresh_tiles(force=True)
         self.head_time.setText(f"{datetime.now():%H:%M}")
@@ -568,7 +634,7 @@ class Notch(QWidget):
             self.collapse()
 
     def enterEvent(self, e):
-        if not self.expanded and self.cfg["open_on"] == "Hover":
+        if not self.expanded and self.cfg["open_on"] == "Hover" and not self.grip.underMouse():
             self.hover.start()
 
     def leaveEvent(self, e):
