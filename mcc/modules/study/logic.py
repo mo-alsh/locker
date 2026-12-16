@@ -1,42 +1,20 @@
-"""Study Hub logic: study sessions and the chapters of the book you are working through."""
+"""Study Hub logic: study sessions."""
 from datetime import date, datetime, timedelta
 
-from ...core import profile
 from ...core.db import now
-
-STEPS = ["read", "notes", "questions"]
-MAX_CHAPTERS = 99
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS study_sessions(id INTEGER PRIMARY KEY, subject TEXT, minutes REAL, at TEXT);
-CREATE TABLE IF NOT EXISTS chapters(num INTEGER PRIMARY KEY, title TEXT,
-    read INTEGER DEFAULT 0, notes INTEGER DEFAULT 0, questions INTEGER DEFAULT 0);
 """
-
-
-def count(db):
-    """How many chapters your book has."""
-    return max(1, min(MAX_CHAPTERS, int(db.get("chapters_count", profile.CHAPTERS))))
-
-
-def book(db):
-    return db.get("book_name", "")
-
-
-def set_book(db, name, chapters):
-    """Your book's name and how many chapters it has. Ticks and titles are kept."""
-    if not 1 <= chapters <= MAX_CHAPTERS:
-        raise ValueError(f"Pick between 1 and {MAX_CHAPTERS} chapters")
-    db.set("book_name", " ".join(name.split())[:80])
-    db.set("chapters_count", chapters)
-    setup(db)
 
 
 def setup(db):
     db.ensure(SCHEMA)
-    with db.bulk():
-        for i in range(1, count(db) + 1):
-            db.execute("INSERT OR IGNORE INTO chapters(num, title) VALUES(?, '')", (i,))
+    if db.get("chapters_count") is not None or db.value(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='chapters'"):
+        db.execute("DROP TABLE IF EXISTS chapters")       # the Chapters tab was taken out in 1.1.6
+        for key in ("chapters_count", "book_name"):
+            db.unset(key)
 
 
 # -- sessions -----------------------------------------------------------
@@ -114,37 +92,3 @@ def edit_session(db, session_id, subject, finished, minutes, now=None):
                (subject.strip(), minutes, finished.isoformat(timespec="seconds"), session_id))
     _sync_day(db, old)
     _sync_day(db, finished.date().isoformat())
-
-
-# -- chapters -------------------------------------------
-def set_step(db, num, step, on):
-    assert step in STEPS
-    db.execute(f"UPDATE chapters SET {step}=? WHERE num=?", (int(on), num))
-
-
-def paste_titles(db, text):
-    """One title per line, in order from chapter 1. A leading number such as
-    '5.' or 'Chapter 5 -' picks that chapter instead. Returns how many were set."""
-    import re
-    n, nxt = 0, 1
-    for line in text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        m = re.match(r"(?:chapter|ch\.?)?\s*(\d{1,2})\s*[.:)\-–]*\s+(.+)", line, re.I)
-        num, name = (int(m[1]), m[2].strip()) if m else (nxt, line)
-        if 1 <= num <= count(db):
-            db.execute("UPDATE chapters SET title=? WHERE num=?", (name, num))
-            n += 1
-        nxt = num + 1
-    return n
-
-
-def chapter_percent(c):
-    return round(100 * sum(c[s] for s in STEPS) / len(STEPS))
-
-
-def overall_percent(db):
-    n = count(db)
-    done = db.value("SELECT SUM(read + notes + questions) FROM chapters WHERE num<=?", (n,), default=0)
-    return round(100 * done / (n * len(STEPS)))

@@ -3,7 +3,6 @@ and Settings fill these in, and they are saved in the data folder only."""
 
 APP_NAME = "Locker"
 SUBJECTS = ["Maths", "English", "Science"]          # until you set your own
-CHAPTERS = 20                                       # chapters in your book, until you set your own
 POMODORO_PRESETS = [(25, 5), (40, 10), (50, 10), (90, 20)]
 
 

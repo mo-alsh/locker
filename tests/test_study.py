@@ -5,30 +5,12 @@ from mcc.core import profile
 from mcc.modules.study import StudyPage, logic
 
 
-def test_chapters_start_empty(db):
+def test_chapters_are_gone(db):
+    db.ensure("CREATE TABLE chapters(num INTEGER PRIMARY KEY, title TEXT)")     # from an older version
+    db.set("chapters_count", 18)
     logic.setup(db)
-    logic.setup(db)                                    # twice must not duplicate
-    assert db.value("SELECT COUNT(*) FROM chapters") == profile.CHAPTERS == logic.count(db)
-    assert db.value("SELECT COUNT(*) FROM chapters WHERE title<>''") == 0 and logic.book(db) == ""
-
-
-def test_your_own_book(db):
-    logic.setup(db)
-    logic.set_step(db, 1, "read", True)
-    logic.set_book(db, "  Biology   for Beginners ", 31)
-    assert (logic.book(db), logic.count(db), db.value("SELECT COUNT(*) FROM chapters")) == ("Biology for Beginners", 31, 31)
-    logic.set_book(db, "Short book", 3)                # fewer chapters: the rest are kept, just not counted
-    assert logic.count(db) == 3 and logic.overall_percent(db) == 11
-    import pytest
-    with pytest.raises(ValueError):
-        logic.set_book(db, "Too long", 100)
-
-
-def test_paste_titles(db):
-    logic.set_book(db, "", 31)
-    assert logic.paste_titles(db, "First\nSecond\n\n10. Tenth\nEleventh\nChapter 31 - Last\n32 Too far") == 5
-    t = {r["num"]: r["title"] for r in db.query("SELECT * FROM chapters")}
-    assert (t[1], t[2], t[3], t[10], t[11], t[31]) == ("First", "Second", "", "Tenth", "Eleventh", "Last")
+    assert not db.value("SELECT 1 FROM sqlite_master WHERE name='chapters'")
+    assert db.get("chapters_count") is None and not hasattr(profile, "CHAPTERS")
 
 
 def test_dates_and_subjects(make_page):
@@ -68,9 +50,7 @@ def test_pomodoro_logs_and_breaks(make_page):
     assert logic.total_minutes(page.db) == 27
 
 
-def test_chapter_ticks_and_tabs(make_page):
+def test_study_tabs(make_page):
     page = make_page(StudyPage)
-    logic.set_step(page.db, 1, "read", True)
-    assert logic.chapter_percent(page.db.one("SELECT * FROM chapters WHERE num=1")) == 33
     tabs = page.findChild(QTabWidget)
-    assert [tabs.tabText(i) for i in range(tabs.count())] == ["Study session", "Pomodoro", "Chapters", "Countdowns"]
+    assert [tabs.tabText(i) for i in range(tabs.count())] == ["Study session", "Pomodoro", "Countdowns"]

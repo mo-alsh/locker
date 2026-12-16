@@ -62,7 +62,6 @@ def badge_list(db):
         ("ten_hours", "⏳", "Ten hours", "Study for 10 hours", hours, 10),
         ("study7", "🔥", "Study week", "7 day study streak", s["study"], 7),
         ("study30", "🏆", "Study month", "30 day study streak", s["study"], 30),
-        ("physics", "📚", "Book complete", "Finish every chapter in your book", study.overall_percent(db), 100),
         ("tasks25", "✅", "Getting it done", "Tick off 25 tasks in your lists", ticked, 25),
         ("notes10", "📝", "Note taker", "Write 10 notes", written, 10),
         ("quick", "⚡", "Quick hands", "React in under 220 ms", react is not None and react < 220, 1),

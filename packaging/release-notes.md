@@ -1,4 +1,8 @@
-## What's new in 1.1.5
+## What's new in 1.1.6
+
+- The Chapters tab in Study Hub is gone. Study Hub now has Study session, Pomodoro and Countdowns.
+
+## New in 1.1.5
 
 - **Move the pill:** drag the dots on the right of the pill to slide it left or right, so it doesn't cover a browser tab or anything else. Resting on the dots never opens the notch, and the pill stays where you leave it.
 

@@ -222,9 +222,6 @@ selected items). **Background** tints every panel and the notch. **Pick any colo
   chart. Double-click a saved session to fix its subject or length.
 - **Pomodoro:** pick a focus and break length (or a preset) and click **Start focus**. Finished focus time is
   logged automatically.
-- **Chapters:** type your book's name and how many chapters it has, then click **Save**. Tick **Read**,
-  **Notes** and **Questions** for each chapter. **Paste chapter titles…** fills in every title at once from a
-  copied contents page.
 - **Countdowns:** name an exam or deadline, pick its date and time, and click **Start countdown**. The next one
   shows on the notch's Main page in days and hours, and turns red as it gets close.
 

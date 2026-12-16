@@ -2,10 +2,7 @@ import time
 from datetime import date, timedelta
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QGridLayout, QInputDialog, QLineEdit,
-    QSpinBox, QTabWidget, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QApplication, QComboBox, QSpinBox, QTabWidget, QVBoxLayout, QWidget
 
 from ...core import profile, ui
 from . import logic
@@ -142,87 +139,6 @@ class Pomodoro(QWidget):
                                or "No study time logged yet.")
 
 
-class Chapters(QWidget):
-    def __init__(self, page):
-        super().__init__()
-        self.db = page.db
-        l = QVBoxLayout(self)
-        self.total = ui.label("", 18, bold=True)
-        self.total_bar = ui.bar()
-        self.book = QLineEdit(logic.book(self.db))
-        self.book.setPlaceholderText("Your book, for example: Biology for Beginners")
-        self.book.setMaxLength(80)
-        self.how_many = QSpinBox()
-        self.how_many.setRange(1, logic.MAX_CHAPTERS)
-        self.how_many.setValue(logic.count(self.db))
-        self.how_many.setSuffix(" chapters")
-        self.how_many.setMinimumSize(140, 38)
-        self.book_msg = ui.muted()
-        l.addWidget(ui.card(self.total, self.total_bar,
-                            ui.row(self.book, self.how_many, ui.button("Save", self.save_book, "primary")), self.book_msg,
-                            ui.muted("Type a title beside its number, or paste your whole contents list at once."),
-                            ui.row(ui.button("Paste chapter titles…", self.paste))))
-        self.names = {}
-        self.holder = QWidget()
-        self.grid = QGridLayout(self.holder)
-        self.grid.setHorizontalSpacing(14)
-        self.grid.setColumnStretch(1, 1)
-        l.addWidget(ui.card(self.holder))
-        l.addStretch()
-        self.draw()
-
-    def save_book(self):
-        try:
-            logic.set_book(self.db, self.book.text(), self.how_many.value())
-        except ValueError as e:
-            self.book_msg.setText(str(e) + ".")
-            return
-        self.book_msg.setText("Saved.")
-        self.draw()
-
-    def draw(self):
-        ui.clear(self.grid)
-        self.names = {}
-        g = self.grid
-        for i, c in enumerate(self.db.query("SELECT * FROM chapters WHERE num<=? ORDER BY num", (logic.count(self.db),))):
-            g.addWidget(ui.label(str(c["num"]), 16, bold=True, wrap=False), i, 0)
-            name = self.names[c["num"]] = QLineEdit(c["title"])
-            name.setPlaceholderText("Add title")
-            name.editingFinished.connect(lambda e=name, n=c["num"]: self.db.execute(
-                "UPDATE chapters SET title=? WHERE num=?", (e.text().strip(), n)))
-            g.addWidget(name, i, 1)
-            b = ui.bar(logic.chapter_percent(c))
-            b.setFixedWidth(130)
-            for j, s in enumerate(logic.STEPS):
-                box = QCheckBox(s.capitalize())
-                box.setChecked(bool(c[s]))
-                box.toggled.connect(lambda on, n=c["num"], s=s, b=b: self.tick(n, s, on, b))
-                g.addWidget(box, i, 2 + j)
-            g.addWidget(b, i, 5)
-        self.update_total()
-
-    def paste(self):
-        text, ok = QInputDialog.getMultiLineText(self, "Paste chapter titles", "One title per line, starting at chapter 1:")
-        if ok:
-            n = logic.paste_titles(self.db, text)
-            for c in self.db.query("SELECT num, title FROM chapters"):
-                if c["num"] in self.names:
-                    self.names[c["num"]].setText(c["title"])
-            ui.tell(self, "Chapter titles", f"{n} titles saved.")
-
-    def tick(self, num, step, on, b):
-        logic.set_step(self.db, num, step, on)
-        b.setValue(logic.chapter_percent(self.db.one("SELECT * FROM chapters WHERE num=?", (num,))))
-        self.update_total()
-
-    def update_total(self):
-        p = logic.overall_percent(self.db)
-        name = logic.book(self.db)
-        n = logic.count(self.db)
-        self.total.setText(f"{name}: {p}% done (chapters 1 to {n})" if name else f"Chapters 1 to {n}: {p}% done")
-        self.total_bar.setValue(p)
-
-
 class StudyPage(ui.Page):
     heading = "Study Hub"
 
@@ -231,8 +147,7 @@ class StudyPage(ui.Page):
         tabs = self.tabs = QTabWidget()
         self.pomo = Pomodoro(self)
         self.session, self.countdown = SessionTab(self), CountdownTab(self)
-        for w, t in ((self.session, "Study session"), (self.pomo, "Pomodoro"), (Chapters(self), "Chapters"),
-                     (self.countdown, "Countdowns")):
+        for w, t in ((self.session, "Study session"), (self.pomo, "Pomodoro"), (self.countdown, "Countdowns")):
             tabs.addTab(w, t)
         tabs.currentChanged.connect(lambda *_: self.refresh())
         self.body.addWidget(tabs)
