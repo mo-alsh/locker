@@ -10,7 +10,7 @@ FONT = "Segoe MDL2 Assets"
 
 GLYPHS = {
     # editing
-    "copy": "", "paste": "", "cut": "", "undo": "", "redo": "",
+    "text": "", "copy": "", "paste": "", "cut": "", "undo": "", "redo": "",
     "selectall": "", "save": "", "edit": "", "delete": "", "add": "",
     "crop": "", "camera": "", "photo": "", "print": "", "search": "",
     "zoom": "", "link": "", "attach": "", "share": "", "tag": "",
@@ -38,7 +38,7 @@ GLYPHS = {
 
 # The groups the symbol picker shows.
 GROUPS = {
-    "Editing": "snip clipboard copy paste cut undo redo selectall save edit delete add crop camera photo print search zoom link "
+    "Editing": "snip text clipboard copy paste cut undo redo selectall save edit delete add crop camera photo print search zoom link "
                "attach share tag",
     "Files and system": "folder explorer archive document page openfile download upload cloud sync refresh settings "
                         "taskview desktop monitor apps window fullscreen newwindow lock unlock power keyboard mouse phone "

@@ -149,6 +149,46 @@ GetImage = ctypes.WINFUNCTYPE(ctypes.HRESULT, ctypes.c_void_p, SIZE, ctypes.c_in
 Release = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)
 
 
+class _BITMAPINFOHEADER(ctypes.Structure):
+    _fields_ = [("biSize", ctypes.c_uint32), ("biWidth", ctypes.c_int32), ("biHeight", ctypes.c_int32),
+                ("biPlanes", ctypes.c_uint16), ("biBitCount", ctypes.c_uint16), ("biCompression", ctypes.c_uint32),
+                ("biSizeImage", ctypes.c_uint32), ("biXPelsPerMeter", ctypes.c_int32), ("biYPelsPerMeter", ctypes.c_int32),
+                ("biClrUsed", ctypes.c_uint32), ("biClrImportant", ctypes.c_uint32)]
+
+
+class _BITMAP(ctypes.Structure):
+    _fields_ = [("bmType", ctypes.c_long), ("bmWidth", ctypes.c_long), ("bmHeight", ctypes.c_long),
+                ("bmWidthBytes", ctypes.c_long), ("bmPlanes", ctypes.c_uint16), ("bmBitsPixel", ctypes.c_uint16),
+                ("bmBits", ctypes.c_void_p)]
+
+
+def _image_from_hbitmap(hbm):
+    """A QImage of a Windows bitmap, always the right way up. Qt's own fromHBITMAP turns the bitmaps
+    Windows gives for app icons upside down, so the pixels are read here, top row first."""
+    from PySide6.QtGui import QImage
+    gdi = ctypes.windll.gdi32
+    gdi.GetObjectW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p]
+    gdi.GetDIBits.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p,
+                              ctypes.c_void_p, ctypes.c_uint]
+    bm = _BITMAP()
+    if not gdi.GetObjectW(ctypes.c_void_p(hbm), ctypes.sizeof(bm), ctypes.byref(bm)):
+        return QImage()
+    w, h = bm.bmWidth, abs(bm.bmHeight)
+    info = _BITMAPINFOHEADER(ctypes.sizeof(_BITMAPINFOHEADER), w, -h, 1, 32, 0)   # negative height: top row first
+    buf = ctypes.create_string_buffer(w * h * 4)
+    dc = ctypes.windll.user32.GetDC(None)
+    try:
+        rows = gdi.GetDIBits(ctypes.c_void_p(dc), ctypes.c_void_p(hbm), 0, h, buf, ctypes.byref(info), 0)
+    finally:
+        ctypes.windll.user32.ReleaseDC(None, ctypes.c_void_p(dc))
+    if rows != h:
+        return QImage()
+    img = QImage(buf.raw, w, h, w * 4, QImage.Format_ARGB32_Premultiplied).copy()
+    if not any(buf.raw[3::4]):                      # no see-through information at all: treat it as solid
+        img = img.convertToFormat(QImage.Format_RGB32)
+    return img
+
+
 def _hbitmap(aid, size):
     ole = ctypes.windll.ole32
     ole.CoInitialize(None)
@@ -233,7 +273,7 @@ def icon_file(app, size=64):
     """A PNG of the app's own icon, made once and kept in the data folder. None if Windows has none."""
     folder = data_dir() / "appicons"
     folder.mkdir(exist_ok=True)
-    path = folder / (hashlib.md5(f"{app['id']}|{size}|2".encode()).hexdigest() + ".png")
+    path = folder / (hashlib.md5(f"{app['id']}|{size}|3".encode()).hexdigest() + ".png")
     if path.exists():
         return str(path)
     try:
@@ -252,8 +292,10 @@ def icon_file(app, size=64):
         hbm = _hbitmap(app["id"], size)
         if not hbm:
             return None
-        img = QImage.fromHBITMAP(hbm)
-        ctypes.windll.gdi32.DeleteObject(ctypes.c_void_p(hbm))
+        try:
+            img = _image_from_hbitmap(hbm)
+        finally:
+            ctypes.windll.gdi32.DeleteObject(ctypes.c_void_p(hbm))
         if img.isNull():
             return None
         img.save(str(path))

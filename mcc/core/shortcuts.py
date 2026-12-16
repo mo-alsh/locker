@@ -41,6 +41,7 @@ PRESETS = [
     ("snip", "Snip screen", "@snip", "keys", ["win", "shift", "s"]),
     ("snipsave", "Snip & save", "@camera", "snipsave", None),
     ("snipsfolder", "Snips folder", "@photo", "snipsfolder", None),
+    ("textgrab", "Text extractor", "@text", "textgrab", None),
     ("copy", "Copy", "@copy", "keys", ["ctrl", "c"]),
     ("paste", "Paste", "@paste", "keys", ["ctrl", "v"]),
     ("cut", "Cut", "@cut", "keys", ["ctrl", "x"]),
@@ -180,6 +181,8 @@ def describe(sc):
         return "Snips like Win + Shift + S, then saves the snip to Pictures\\Snips"
     if sc["kind"] == "snipsfolder":
         return "Opens Pictures\\Snips, where Snip & save puts your snips"
+    if sc["kind"] == "textgrab":
+        return "Snip part of the screen and copy the words in it"
     if sc["kind"] == "page":
         return "Opens this page in Locker"
     return sc["target"]
@@ -261,3 +264,7 @@ def run(sc, app=None):
     elif kind == "snipsfolder":
         from . import snips
         snips.open_folder()
+    elif kind == "textgrab":
+        from . import textgrab
+        textgrab.grabber().start()
+        send(["win", "shift", "s"])

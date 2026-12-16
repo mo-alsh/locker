@@ -17,7 +17,7 @@ STYLES = ["Attached to the top", "Floating"]      # floating is a rounded island
 KINDS = {"apps": "Apps", "lists": "Lists", "music": "Music"}   # pages that show something of their own, not a grid
 KIND_ICONS = {"apps": "@apps", "lists": "@tasks", "music": "@music"}
 APP_DUPES = {"explorer", "winsettings", "calc", "notepad", "claude"}   # these live on the Apps page now
-VERSION = 5
+VERSION = 6
 GONE = ("gym.", "arabic.")                        # widgets and shortcuts from parts taken out of the app
 GONE_SHORTCUTS = {"page.gym", "page.arabic"}
 PERFORMANCE = [{"w": f"pc.{k}"} for k in ("cpu", "gpu", "ram", "net", "disk", "power")]
@@ -49,7 +49,7 @@ DEFAULT = {
                                    {"s": "snip"}, {"s": "copy"}, {"s": "paste"}, {"s": "clipboard"}]},
         {"name": "Apps", "kind": "apps", "items": []},
         {"name": "Shortcuts", "items": [{"s": s} for s in ("snippingtool", "taskmgr", "desktop", "emoji", "lock", "taskview",
-                                                           "undo", "redo", "cut", "selectall", "save", "start")]},
+                                                           "undo", "redo", "cut", "selectall", "save", "textgrab")]},
         {"name": "Lists", "kind": "lists", "items": []},
         {"name": "Snips", "items": SNIPS},
         {"name": "Performance", "items": PERFORMANCE},
@@ -88,6 +88,15 @@ def upgrade(cfg, old=1):
                           and i.get("s") not in GONE_SHORTCUTS]
     if old < 5:
         tidy(cfg)
+    if old < 6:                                  # the Start menu shortcut became the Text extractor
+        have = any({"s": "textgrab"} in p["items"] for p in cfg["pages"])
+        for p in cfg["pages"]:
+            if {"s": "start"} in p["items"]:
+                i = p["items"].index({"s": "start"})
+                if have:
+                    p["items"].pop(i)
+                else:
+                    p["items"][i], have = {"s": "textgrab"}, True
     cfg["v"] = VERSION
 
 

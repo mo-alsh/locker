@@ -73,7 +73,7 @@ as it gets close (see the picture at the top). Nothing is set up for you: click 
 
 ### Shortcuts, snips and apps
 
-One click to open Task Manager, show the desktop, lock your PC, undo, select all and more. The **Snips** page
+One click to open Task Manager, show the desktop, lock your PC, undo, select all and more. **Text extractor** works like the Snipping Tool, but copies the words in what you snip, so you can paste text out of a picture, a video or a PDF. The **Snips** page
 has Snip & save, your Snips folder, and your clipboard history.
 Hover over one for a moment to see its name. Add your favourite apps to the **Apps** page and make your
 own shortcuts for any key combination, app, file or website.

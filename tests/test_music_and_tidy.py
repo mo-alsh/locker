@@ -122,3 +122,55 @@ def test_deadline_widget_offers_to_add_one(qapp, db):
     tile.refresh()
     assert tile.add_b.isHidden() and tile.head.text() == "Science project"
     assert tile.big.text().startswith(("11 days", "12 days")) and "at 09:00" in tile.small.text()
+
+
+def test_start_menu_becomes_the_text_extractor(db):
+    db.set(logic.KEY, {"v": 5, "pages": [{"name": "Shortcuts", "items": [{"s": "lock"}, {"s": "start"}]},
+                                         {"name": "More", "items": [{"s": "start"}]}]})
+    page = {p["name"]: p["items"] for p in logic.config(db)["pages"]}
+    assert page["Shortcuts"] == [{"s": "lock"}, {"s": "textgrab"}] and page["More"] == []
+    fresh = logic.config(type(db)(":memory:"))
+    shortcuts_page = next(p["items"] for p in fresh["pages"] if p["name"] == "Shortcuts")
+    assert {"s": "textgrab"} in shortcuts_page and {"s": "start"} not in shortcuts_page
+
+
+def test_text_extractor_copies_the_words(qapp, db, monkeypatch):
+    from PySide6.QtGui import QColor, QGuiApplication, QImage
+    from PySide6.QtTest import QTest
+
+    from mcc.core import shortcuts, textgrab
+    sent = []
+    monkeypatch.setattr(shortcuts, "send", sent.append)
+    sc = shortcuts.all_shortcuts(db)["textgrab"]
+    assert sc["name"] == "Text extractor" and "copy the words" in shortcuts.describe(sc)
+    g = textgrab.grabber()
+    got = {"copied": [], "nothing": 0}
+    g.copied.connect(got["copied"].append)
+    g.nothing.connect(lambda: got.__setitem__("nothing", got["nothing"] + 1))
+
+    async def fake_read(png):
+        assert png.startswith(b"\x89PNG")
+        return fake_read.answer
+    monkeypatch.setattr(textgrab, "read_text", fake_read)
+
+    def snip():
+        img = QImage(200, 50, QImage.Format_RGB32)
+        img.fill(QColor("white"))
+        before = len(got["copied"]) + got["nothing"]
+        QGuiApplication.clipboard().setImage(img)
+        for _ in range(80):
+            QTest.qWait(25)
+            if len(got["copied"]) + got["nothing"] > before:
+                break
+
+    fake_read.answer = "Line one\nLine two"
+    QGuiApplication.clipboard().setText("before")
+    assert not g.waiting                                         # a picture copied normally is left alone
+    shortcuts.run(sc)
+    assert g.waiting and sent == [["win", "shift", "s"]]
+    snip()
+    assert got["copied"] == ["Line one\nLine two"] and QGuiApplication.clipboard().text() == "Line one\nLine two"
+    fake_read.answer = ""
+    shortcuts.run(sc)
+    snip()
+    assert got["nothing"] == 1

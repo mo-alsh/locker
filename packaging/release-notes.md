@@ -1,4 +1,9 @@
-## What's new in 1.1.2
+## What's new in 1.1.3
+
+- **Text extractor:** a new shortcut that works like the Snipping Tool but copies the words in what you snip. It replaces the Start menu shortcut on the Shortcuts page.
+- App icons on the Apps page are the right way up again.
+
+## New in 1.1.2
 
 - The notch is a little see-through by default (87% opacity). Change it in Notch & Shortcuts › Notch layout › Opacity.
 

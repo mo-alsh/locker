@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from ...core import icons, registry, shortcuts, snips, sysstats, timers, ui
+from ...core import icons, registry, shortcuts, snips, sysstats, textgrab, timers, ui
 from ...core import tiles as tilekit
 from ...core.tiles import Tile, text
 from . import logic
@@ -302,6 +302,10 @@ class Notch(QWidget):
         self.fs.timeout.connect(self.check_fullscreen)
         timers.service(self.db).done.connect(self.timer_done)
         snips.saver().saved.connect(self.snip_saved)
+        grab = textgrab.grabber()
+        grab.copied.connect(self.text_copied)
+        grab.nothing.connect(lambda: self.app.notify("Text extractor", "No text found in that snip."))
+        grab.failed.connect(lambda why: self.app.notify("Text extractor", why))
         QGuiApplication.primaryScreen().geometryChanged.connect(lambda *_: self.place(animate=False))
         self.reload()
 
@@ -737,6 +741,12 @@ class Notch(QWidget):
         self.flash, self.flash_left = f"{icons.html('@alarm', 12)} {t['label']} done", 12
         self.update_pill()
 
+    def text_copied(self, text):
+        lines = len(text.splitlines())
+        self.flash = f"{icons.html('@text', 12)} Text copied" + (f" ({lines} lines)" if lines > 1 else "")
+        self.flash_left = 4
+        self.update_pill()
+
     def snip_saved(self, path):
         self.flash, self.flash_left = f"{icons.html('@camera', 12)} Snip saved", 4
         self.update_pill()
@@ -764,7 +774,7 @@ class Notch(QWidget):
     def run(self, sc):
         self.collapse()
         # Let the notch shrink first, so it is not in a screenshot and keys reach your app.
-        QTimer.singleShot(260 if sc["kind"] in ("keys", "snipsave") else 0, lambda: self._run(sc))
+        QTimer.singleShot(260 if sc["kind"] in ("keys", "snipsave", "textgrab") else 0, lambda: self._run(sc))
 
     def _run(self, sc):
         try:

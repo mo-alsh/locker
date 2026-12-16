@@ -150,6 +150,7 @@ and battery or power. The rings turn orange, then red, when something is nearly 
 ![The Snips page](screenshots/notch-snips.png)
 
 - **Snip & save:** draw around part of your screen. The picture is copied and also saved as a file.
+- **Text extractor** (on the Shortcuts page): draw around any text on your screen, even in a picture, video or PDF. Locker reads it and copies the words, so you can paste them anywhere. The pill says **Text copied**. It uses Windows' own text recognition, so nothing leaves your PC.
 - **Snips folder:** opens the folder where those pictures are saved.
 - **Clipboard history:** everything you copied recently (Windows + V).
 
