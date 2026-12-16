@@ -3,7 +3,7 @@
 
 #define AppVersion GetEnv("LOCKER_VERSION")
 #if AppVersion == ""
-  #define AppVersion "1.1.3"
+  #define AppVersion "1.1.4"
 #endif
 
 [Setup]

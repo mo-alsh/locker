@@ -24,7 +24,7 @@ def test_a_messy_version_4_layout_is_put_in_order(db):
     page = {p["name"]: p["items"] for p in cfg["pages"]}
     assert list(page) == ["Main", "Apps", "Shortcuts", "Lists", "Snips", "Performance", "Music"]
     assert page["Main"] == w("clock", "study.session", "timers", "study.deadline") + s("snip", "clipboard")
-    assert page["Shortcuts"] == s("snippingtool", "taskmgr", "desktop", "emoji", "lock", "undo", "redo", "selectall", "save")
+    assert page["Shortcuts"] == logic.SHORTCUTS                                   # the 1.1.4 set of shortcuts
     assert page["Snips"] == s("snipsave", "snipsfolder", "clipboard")
     assert page["Performance"] == w("pc.cpu", "pc.gpu", "pc.ram", "pc.net", "pc.disk", "pc.power")
     assert logic.config(db) == cfg and db.get(logic.KEY)["v"] == logic.VERSION        # saved, and only once
@@ -128,7 +128,7 @@ def test_start_menu_becomes_the_text_extractor(db):
     db.set(logic.KEY, {"v": 5, "pages": [{"name": "Shortcuts", "items": [{"s": "lock"}, {"s": "start"}]},
                                          {"name": "More", "items": [{"s": "start"}]}]})
     page = {p["name"]: p["items"] for p in logic.config(db)["pages"]}
-    assert page["Shortcuts"] == [{"s": "lock"}, {"s": "textgrab"}] and page["More"] == []
+    assert page["Shortcuts"] == logic.SHORTCUTS and page["More"] == []         # an untouched page gets the new set
     fresh = logic.config(type(db)(":memory:"))
     shortcuts_page = next(p["items"] for p in fresh["pages"] if p["name"] == "Shortcuts")
     assert {"s": "textgrab"} in shortcuts_page and {"s": "start"} not in shortcuts_page
@@ -174,3 +174,18 @@ def test_text_extractor_copies_the_words(qapp, db, monkeypatch):
     shortcuts.run(sc)
     snip()
     assert got["nothing"] == 1
+
+
+def test_new_shortcuts_page(db):
+    from mcc.core import shortcuts
+    scs = shortcuts.all_shortcuts(db)
+    names = [scs[i["s"]]["name"] for i in logic.SHORTCUTS]
+    assert names == ["Task Manager", "Show desktop", "Lock PC", "Task view",
+                     "Screen record", "Record last 30 seconds", "Reopen closed tab", "Emoji",
+                     "Quick settings", "Text extractor", "Snap window left", "Snap window right"]
+    assert [scs[s]["keys"] for s in ("screenrecord", "record30", "reopentab", "quicksettings", "snapleft", "snapright")] == [
+        ["win", "alt", "r"], ["win", "alt", "g"], ["ctrl", "shift", "t"], ["win", "a"], ["win", "left"], ["win", "right"]]
+    assert logic.fits(logic.SHORTCUTS) and logic.spaces_used(logic.SHORTCUTS) == 12
+    mine = [{"s": "lock"}, {"s": "c1234"}]                          # a page you changed yourself is left alone
+    db.set(logic.KEY, {"v": 6, "pages": [{"name": "Shortcuts", "items": mine}]})
+    assert logic.config(db)["pages"][0]["items"] == mine

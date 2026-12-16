@@ -1,4 +1,8 @@
-## What's new in 1.1.3
+## What's new in 1.1.4
+
+- **A new Shortcuts page:** Task Manager, Show desktop, Lock PC, Task view, Screen record, Record last 30 seconds, Reopen closed tab, Emoji, Quick settings, Text extractor, Snap window left and Snap window right. If you changed your Shortcuts page yourself, it is left as it is.
+
+## New in 1.1.3
 
 - **Text extractor:** a new shortcut that works like the Snipping Tool but copies the words in what you snip. It replaces the Start menu shortcut on the Shortcuts page.
 - App icons on the Apps page are the right way up again.

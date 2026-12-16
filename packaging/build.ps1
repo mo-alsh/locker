@@ -1,7 +1,7 @@
 # Builds Locker into dist\Locker\Locker.exe, a portable zip, and (if Inno Setup is installed) Locker-Setup.exe.
 #   powershell -ExecutionPolicy Bypass -File packaging\build.ps1               # makes its own build environment
 #   powershell -ExecutionPolicy Bypass -File packaging\build.ps1 -Python python  # uses a Python that has the packages
-param([string]$Python = "", [string]$Version = "1.1.3")
+param([string]$Python = "", [string]$Version = "1.1.4")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root

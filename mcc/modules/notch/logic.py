@@ -17,7 +17,7 @@ STYLES = ["Attached to the top", "Floating"]      # floating is a rounded island
 KINDS = {"apps": "Apps", "lists": "Lists", "music": "Music"}   # pages that show something of their own, not a grid
 KIND_ICONS = {"apps": "@apps", "lists": "@tasks", "music": "@music"}
 APP_DUPES = {"explorer", "winsettings", "calc", "notepad", "claude"}   # these live on the Apps page now
-VERSION = 6
+VERSION = 7
 GONE = ("gym.", "arabic.")                        # widgets and shortcuts from parts taken out of the app
 GONE_SHORTCUTS = {"page.gym", "page.arabic"}
 PERFORMANCE = [{"w": f"pc.{k}"} for k in ("cpu", "gpu", "ram", "net", "disk", "power")]
@@ -25,6 +25,12 @@ PERFORMANCE = [{"w": f"pc.{k}"} for k in ("cpu", "gpu", "ram", "net", "disk", "p
 FILLERS = PERFORMANCE + [{"s": s} for s in ("taskview", "start", "mute", "play", "cut", "snipsfolder", "screenshot",
                                             "volup", "voldown", "emoji", "desktop")]
 SNIPS = [{"s": "snipsave"}, {"s": "snipsfolder"}, {"s": "clipboard"}]
+SHORTCUTS = [{"s": s} for s in ("taskmgr", "desktop", "lock", "taskview",
+                                "screenrecord", "record30", "reopentab", "emoji",
+                                "quicksettings", "textgrab", "snapleft", "snapright")]
+# Everything the Shortcuts page held before version 7. A page with only these gets the new set.
+OLD_SHORTCUTS = {"snippingtool", "taskmgr", "desktop", "emoji", "lock", "taskview", "undo", "redo", "cut",
+                 "selectall", "save", "textgrab", "start", "screenshot", "volup", "voldown"}
 
 
 def dims(size):
@@ -48,8 +54,7 @@ DEFAULT = {
         {"name": "Main", "items": [{"w": "clock"}, {"w": "study.session"}, {"w": "timers"}, {"w": "study.deadline"},
                                    {"s": "snip"}, {"s": "copy"}, {"s": "paste"}, {"s": "clipboard"}]},
         {"name": "Apps", "kind": "apps", "items": []},
-        {"name": "Shortcuts", "items": [{"s": s} for s in ("snippingtool", "taskmgr", "desktop", "emoji", "lock", "taskview",
-                                                           "undo", "redo", "cut", "selectall", "save", "textgrab")]},
+        {"name": "Shortcuts", "items": copy.deepcopy(SHORTCUTS)},
         {"name": "Lists", "kind": "lists", "items": []},
         {"name": "Snips", "items": SNIPS},
         {"name": "Performance", "items": PERFORMANCE},
@@ -97,6 +102,11 @@ def upgrade(cfg, old=1):
                     p["items"].pop(i)
                 else:
                     p["items"][i], have = {"s": "textgrab"}, True
+    if old < 7:                                  # the new set of shortcuts, unless you changed the page yourself
+        for p in cfg["pages"]:
+            if (p.get("name") == "Shortcuts" and not kind(p)
+                    and all(i.get("s") in OLD_SHORTCUTS for i in p["items"])):
+                p["items"] = copy.deepcopy(SHORTCUTS)
     cfg["v"] = VERSION
 
 
