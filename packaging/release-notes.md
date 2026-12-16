@@ -1,4 +1,8 @@
-## What's new in 1.1.4
+## What's new in 1.1.5
+
+- **Move the pill:** drag the dots on the right of the pill to slide it left or right, so it doesn't cover a browser tab or anything else. Resting on the dots never opens the notch, and the pill stays where you leave it.
+
+## New in 1.1.4
 
 - **A new Shortcuts page:** Task Manager, Show desktop, Lock PC, Task view, Screen record, Record last 30 seconds, Reopen closed tab, Emoji, Quick settings, Text extractor, Snap window left and Snap window right. If you changed your Shortcuts page yourself, it is left as it is.
 

@@ -70,6 +70,8 @@ keep working. To quit fully, right-click the padlock icon near the clock and cho
 - **Right-click** the notch for **Customise the notch…** or **Turn the notch off**.
 - **When the notch is closed**, the pill shows your running timer. With no timer running, it takes turns
   showing the time and date, CPU, GPU and memory use, and network speed.
+- **Move the pill:** if it covers something, like a browser tab's ×, drag the dots on the right of the pill to
+  slide it left or right along the top. It stays where you leave it, and resting on the dots never opens the notch.
 - **Full-screen games and videos** hide the notch automatically, so it never gets in the way.
 
 ## 4. Checklists in the notch

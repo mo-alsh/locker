@@ -35,7 +35,8 @@ Works on Windows 10 and 11 (64-bit).
 
 A small pill sits at the top of your screen. Hover over it and it opens into the notch. Scroll to move
 between its pages: **Main, Apps, Shortcuts, Lists, Snips, Performance and Music**. It can be attached to
-the top edge or float like an island.
+the top edge or float like an island. If the pill covers something, like a browser tab, drag the handle on its
+right (the dots) to slide it left or right. Resting on the handle never opens the notch.
 
 | Attached to the top | Floating |
 |---|---|
