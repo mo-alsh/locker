@@ -42,7 +42,7 @@ and run `Locker.exe` from the folder.
 
 ## 2. Your first five minutes
 
-1. **Welcome screen.** Type your first name and your subjects, separated by commas.
+1. **Welcome screen.** Type your first name and your courses or disciplines, separated by commas.
    Tick **Count down to an exam or deadline** to add one now. Click **Get started**, or **Skip for now**.
 
    ![The welcome screen](screenshots/welcome.png)
@@ -240,7 +240,7 @@ selected items). **Background** tints every panel and the notch. **Pick any colo
 
 ![Settings](screenshots/app-settings.png)
 
-- **About me:** your name and subjects. Click **Save**.
+- **About me:** your name and courses. Click **Save**.
 - **Startup:** start Locker quietly with Windows.
 - **Theme colours:** see [section 10](#10-make-the-notch-look-how-you-like).
 - **Global hotkey:** the key that opens the Locker window. Pick another if Ctrl+Alt+M is used by another app.

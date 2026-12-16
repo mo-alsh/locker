@@ -10,6 +10,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest  # noqa: E402
 
+@pytest.fixture(autouse=True)
+def no_real_media(monkeypatch):
+    """Tests never touch your real music or volume."""
+    from mcc.core import media
+    monkeypatch.setattr(media.Player, "poll", lambda self: None)
+    monkeypatch.setattr(media.Player, "do", lambda self, *a, **k: None)
+    monkeypatch.setattr(media, "volume", lambda: (50, False))
+    monkeypatch.setattr(media, "set_volume", lambda p: None)
+    monkeypatch.setattr(media, "set_mute", lambda m: None)
+
 
 @pytest.fixture
 def db():

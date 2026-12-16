@@ -13,7 +13,7 @@ class SettingsPage(ui.Page):
         self.name = QLineEdit(profile.name(self.db))
         self.subjects = QLineEdit(", ".join(profile.subjects(self.db)))
         self.me_msg = ui.muted()
-        self.body.addWidget(ui.card(ui.muted("Name"), self.name, ui.muted("Subjects, separated by commas"), self.subjects,
+        self.body.addWidget(ui.card(ui.muted("Name"), self.name, ui.muted("Courses or disciplines, separated by commas"), self.subjects,
                                     ui.row(ui.button("Save", self.save_me, "primary"), self.me_msg), heading="About me"))
         self.auto = QCheckBox("Start with my PC (opens quietly in the tray)")
         self.auto.clicked.connect(self.set_auto)

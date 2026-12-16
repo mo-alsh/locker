@@ -36,7 +36,7 @@ class FirstRun(QDialog):
         self.deadline.setEnabled(False)
         self.day.setEnabled(False)
         self.msg = ui.label("", 14, ui.WARN)
-        for w in (ui.label("Name", 14, ui.MUTED), self.name, ui.label("Subjects, separated by commas", 14, ui.MUTED),
+        for w in (ui.label("Name", 14, ui.MUTED), self.name, ui.label("Courses or disciplines, separated by commas", 14, ui.MUTED),
                   self.subjects, self.has_deadline, ui.row(self.deadline, self.day), self.msg):
             v.addWidget(w)
         v.addSpacing(6)

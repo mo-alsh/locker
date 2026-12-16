@@ -1,4 +1,8 @@
-## What's new in 1.1
+## What's new in 1.1.1
+
+- The notch floats like an island and shows names under shortcut symbols by default. You can change both in Notch & Shortcuts › Notch layout.
+- "Subjects" is now "Courses or disciplines".
+## New in 1.1
 
 - **Music page:** see what's playing in any app, with album art. Play, pause, skip, jump back or ahead 10 seconds, and change the volume.
 - **Performance page:** CPU, GPU, memory, network, disk space and power together on one page.

@@ -20,7 +20,7 @@ without opening anything.
 4. If Windows says **"Windows protected your PC"**, click **More info**, then **Run anyway**.
    This shows because Locker is not code-signed (signing costs money), not because anything is wrong.
 5. Pick your options (desktop shortcut, start with Windows) and click **Install**. No admin password is needed.
-6. Locker opens and asks for your name and subjects. You can skip this.
+6. Locker opens and asks for your name and courses. You can skip this.
 7. Move your mouse to the **top middle of your screen**. The notch opens.
 
 Prefer not to install? Download **Locker-portable.zip** instead, unzip it anywhere and run `Locker.exe`.
@@ -100,7 +100,7 @@ Open it from the Start menu, the tray icon near the clock, or press **Ctrl+Alt+M
 - **PC Cleaner:** sorts your Downloads folder into folders (with undo) and finds large and duplicate files.
   It never deletes anything without asking, and even then files go to the Recycle Bin.
 - **Notch & Shortcuts:** arrange the notch's pages, make your own shortcuts, and run several timers.
-- **Settings:** your name and subjects, start with Windows, theme colours, hotkey and factory reset.
+- **Settings:** your name and courses, start with Windows, theme colours, hotkey and factory reset.
 
 ## Your data stays on your PC
 
