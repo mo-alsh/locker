@@ -298,7 +298,7 @@ def test_shortcut_shows_its_name_after_hovering(qapp, db):
 
 def test_opacity_slider_makes_the_notch_see_through(qapp, db):
     from mcc.modules.notch import logic, window
-    assert logic.config(db)["opacity"] == 97
+    assert logic.config(db)["opacity"] == 87
     cfg = logic.config(db)
     cfg["opacity"] = 5
     logic.save(db, cfg)

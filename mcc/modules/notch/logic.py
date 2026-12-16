@@ -41,7 +41,7 @@ MAX_PAGES = 9
 KEY = "notch"
 
 DEFAULT = {
-    "enabled": True, "size": 100, "pill_size": 100, "opacity": 97, "show_pill": True, "labels": True, "open_on": "Hover", "hide_fullscreen": True,
+    "enabled": True, "size": 100, "pill_size": 100, "opacity": 87, "show_pill": True, "labels": True, "open_on": "Hover", "hide_fullscreen": True,
     "style": STYLES[1], "v": VERSION,
     "pill": {"clock": True, "study": True, "timers": True, "stats": True},
     "pages": [

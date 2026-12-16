@@ -1,4 +1,8 @@
-## What's new in 1.1.1
+## What's new in 1.1.2
+
+- The notch is a little see-through by default (87% opacity). Change it in Notch & Shortcuts › Notch layout › Opacity.
+
+## New in 1.1.1
 
 - The notch floats like an island and shows names under shortcut symbols by default. You can change both in Notch & Shortcuts › Notch layout.
 - "Subjects" is now "Courses or disciplines".

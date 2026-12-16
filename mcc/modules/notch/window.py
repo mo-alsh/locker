@@ -800,7 +800,7 @@ class Notch(QWidget):
         else:                                       # hangs from the top edge of the screen
             radius = min(20 if self.expanded else round(self.pill_h * 0.47), self.height() / 2)
             path.addRoundedRect(QRectF(0.5, -radius, self.width() - 1, self.height() + radius - 0.5), radius, radius)
-        op = getattr(self, "cfg", {}).get("opacity", 97) / 100
+        op = getattr(self, "cfg", {}).get("opacity", 87) / 100
         fill = QColor(ui.NOTCH_BG)
         fill.setAlpha(round(255 * op))
         p.fillPath(path, fill)
