@@ -30,14 +30,95 @@ def png_bytes(image):
     return bytes(data)
 
 
-async def read_text(png):
-    """The words in a PNG picture, one line of text per line."""
-    from winrt.windows.graphics.imaging import BitmapDecoder
+def _arabic(word):
+    """How many Arabic letters a word has."""
+    return sum(c.isalpha() and ("\u0600" <= c <= "\u06ff" or "\u0750" <= c <= "\u077f" or "\ufb50" <= c <= "\ufefc")
+               for c in word)
+
+
+def _latin(word):
+    return any(c.isalpha() for c in word) and not _arabic(word)
+
+
+def _flip_runs(words, wanted):
+    """Turns round each run of neighbouring words that `wanted` says yes to."""
+    out, run = [], []
+    for w in words:
+        if wanted(w):
+            run.append(w)
+        else:
+            out += run[::-1] + [w]
+            run = []
+    return out + run[::-1]
+
+
+def reading_order(words):
+    """Words as they stand on the screen from left to right, put in the order you read them.
+    Arabic is read from the right, but English words inside it still go left to right."""
+    arabic = sum(1 for w in words if _arabic(w))
+    if not arabic:
+        return list(words)
+    if arabic >= sum(1 for w in words if _latin(w)):
+        return _flip_runs(words[::-1], _latin)
+    return _flip_runs(words, _arabic)                 # an English line with some Arabic in it
+
+
+def _same_place(a, b):
+    """True when two lines, as (left, top, right, bottom, words), cover the same bit of the picture."""
+    return a[0] < b[2] and b[0] < a[2] and b[1] < (a[1] + a[3]) / 2 < b[3]
+
+
+def merge(main, arabic):
+    """The final text from two readings of one picture, each a list of (left, top, right, bottom, words).
+    The Arabic reader is only trusted for lines with Arabic in them: it muddles punctuation in English."""
+    if not any(_arabic(w) >= 2 for line in arabic for w in line[4]):
+        return "\n".join(" ".join(line[4]) for line in main).strip()
+    out, used = [], set()                             # out: (top, text)
+    for line in arabic:
+        same = [i for i, m in enumerate(main) if _same_place(line, m) or _same_place(m, line)]
+        if any(_arabic(w) for w in line[4]) or not same:
+            out.append((line[1], " ".join(reading_order(line[4]))))
+        else:
+            out += [(main[i][1], " ".join(main[i][4])) for i in same if i not in used]
+        used.update(same)
+    for i, m in enumerate(main):                      # lines only the usual reader noticed
+        if i not in used:
+            at = next((n for n, (top, _) in enumerate(out) if top > m[1]), len(out))
+            out.insert(at, (m[1], " ".join(m[4])))
+    return "\n".join(text for _, text in out).strip()
+
+
+def _engines():
+    """(the reader for your usual language, the Arabic reader or None)."""
     from winrt.windows.media.ocr import OcrEngine
-    from winrt.windows.storage.streams import DataWriter, InMemoryRandomAccessStream
-    engine = OcrEngine.try_create_from_user_profile_languages()
-    if engine is None:
+    langs = list(OcrEngine.available_recognizer_languages)
+    ar = next((x for x in langs if x.language_tag.lower().startswith("ar")), None)
+    main = OcrEngine.try_create_from_user_profile_languages()
+    if main is None or main.recognizer_language.language_tag.lower().startswith("ar"):
+        other = next((x for x in langs if not x.language_tag.lower().startswith("ar")), None)
+        main = OcrEngine.try_create_from_language(other) if other else main
+    arabic = OcrEngine.try_create_from_language(ar) if ar else None
+    if main is None and arabic is None:
         raise NoLanguage()
+    return main or arabic, arabic
+
+
+def _lines(result):
+    out = []
+    for line in result.lines:
+        words = sorted(((w.bounding_rect, w.text) for w in line.words), key=lambda x: x[0].x)
+        if words:
+            out.append((min(r.x for r, _ in words), min(r.y for r, _ in words), max(r.x + r.width for r, _ in words),
+                        max(r.y + r.height for r, _ in words), [s for _, s in words]))
+    return out
+
+
+async def read_text(png):
+    """The words in a PNG picture, one line of text per line. Reads Arabic too when Windows has it installed."""
+    import winrt.windows.foundation.collections  # noqa: F401  (needed to list the languages)
+    from winrt.windows.graphics.imaging import BitmapDecoder
+    from winrt.windows.storage.streams import DataWriter, InMemoryRandomAccessStream
+    engine, arabic = _engines()
     stream = InMemoryRandomAccessStream()
     writer = DataWriter(stream)
     writer.write_bytes(png)                       # bytes work as a buffer
@@ -46,8 +127,8 @@ async def read_text(png):
     stream.seek(0)
     decoder = await BitmapDecoder.create_async(stream)
     bitmap = await decoder.get_software_bitmap_async()
-    result = await engine.recognize_async(bitmap)
-    return "\n".join(line.text for line in result.lines).strip()
+    main = _lines(await engine.recognize_async(bitmap))
+    return merge(main, _lines(await arabic.recognize_async(bitmap)) if arabic else [])
 
 
 class Grabber(QObject):

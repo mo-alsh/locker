@@ -1,4 +1,8 @@
-## What's new in 1.1.6
+## What's new in 1.1.7
+
+- **Text extractor reads Arabic:** Arabic, English and lines that mix both. Arabic needs to be added in Windows Settings > Time & language > Language.
+
+## New in 1.1.6
 
 - The Chapters tab in Study Hub is gone. Study Hub now has Study session, Pomodoro and Countdowns.
 

@@ -189,3 +189,16 @@ def test_new_shortcuts_page(db):
     mine = [{"s": "lock"}, {"s": "c1234"}]                          # a page you changed yourself is left alone
     db.set(logic.KEY, {"v": 6, "pages": [{"name": "Shortcuts", "items": mine}]})
     assert logic.config(db)["pages"][0]["items"] == mine
+
+
+def test_arabic_lines_are_put_in_reading_order():
+    from mcc.core.textgrab import merge, reading_order
+    assert reading_order(["العامة", "المكتبة", "في", "مرحبا"]) == ["مرحبا", "في", "المكتبة", "العامة"]
+    assert reading_order(["الآن", "Google", "Chrome", "افتح"]) == ["افتح", "Google", "Chrome", "الآن"]
+    assert reading_order(["The", "word", "بكم", "مرحبا", "means", "welcome"]) == ["The", "word", "مرحبا", "بكم", "means", "welcome"]
+    english = [(0, 0, 90, 10, ["Second", "line:", "42"]), (0, 20, 90, 30, ["G", "Is-Jl"])]
+    arabic = [(0, 0, 90, 10, ["Second", ":line", "42"]), (0, 20, 90, 30, ["بكم", "مرحبا"])]
+    assert merge(english, arabic) == "Second line: 42\nمرحبا بكم"          # each line from the reader that knows it
+    assert merge(english[:1], arabic[:1]) == "Second line: 42"            # no Arabic: just as before
+    assert merge(english[:1], []) == "Second line: 42"                    # Arabic not installed
+    assert merge(english, arabic[1:]) == "Second line: 42\nمرحبا بكم"      # a line only the English reader noticed
