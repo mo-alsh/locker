@@ -95,7 +95,7 @@ Open it from the Start menu, the tray icon near the clock, or press **Ctrl+Alt+M
 | **Notch & Shortcuts** | **Settings** |
 | ![The notch layout editor](docs/screenshots/app-notch-settings.png) | ![Settings: name, startup and colours](docs/screenshots/app-settings.png) |
 
-- **Home:** your study streak, time studied this week, badges, a quote of the day and two quick break games.
+- **Home:** your study streak, time studied this week, badges, a quote of the day and twelve quick break games for your reactions, focus and memory, three of them endless runs where you chase your own record.
 - **Study Hub:** a study timer with a full history, Pomodoro and countdowns to exams.
 - **Lists & Notes:** every checklist and note, with more room than the notch.
 - **PC Cleaner:** sorts your Downloads folder into folders (with undo) and finds large and duplicate files.

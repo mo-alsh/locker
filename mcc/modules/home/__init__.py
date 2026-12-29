@@ -1,90 +1,11 @@
-import random
-import time
+from functools import partial
 
-from PySide6.QtCore import QPointF, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QPainter
-from PySide6.QtWidgets import QGridLayout, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QGridLayout, QScrollArea, QWidget
 
 from ...core import icons, profile, ui
 from . import logic
-
-
-class Arena(QWidget):
-    """Two break games on one canvas: reaction time and target rush."""
-    TARGETS = 15
-
-    def __init__(self, page):
-        super().__init__()
-        self.page, self.db = page, page.db
-        self.setMinimumHeight(260)
-        self.state, self.text = "idle", "Pick a game below"
-        self.t0, self.hits, self.target = 0.0, 0, QPointF()
-        self.timer = QTimer(self)
-        self.timer.setSingleShot(True)
-        self.timer.timeout.connect(self.go)
-
-    def reaction(self):
-        self.state, self.text = "wait", "Wait for green…"
-        self.timer.start(random.randint(1200, 3500))
-        self.update()
-
-    def go(self):
-        self.state, self.text = "go", "CLICK!"
-        self.repaint()                       # draw now, so timing is fair
-        self.t0 = time.perf_counter()
-
-    def rush(self):
-        self.timer.stop()
-        self.state, self.hits, self.t0 = "rush", 0, time.perf_counter()
-        self.place()
-
-    def place(self):
-        self.target = QPointF(random.randint(40, max(41, self.width() - 40)), random.randint(40, max(41, self.height() - 40)))
-        self.update()
-
-    def finish(self, game, score, text):
-        old = logic.best(self.db, game)
-        logic.save_score(self.db, game, score)
-        self.state = "idle"
-        self.text = text + ("\nNew best!" if old is None or score < old else f"\nBest: {old:.0f} ms" if game == "reaction" else f"\nBest: {old:.2f} s")
-        self.page.refresh()
-        self.update()
-
-    def mousePressEvent(self, e):
-        now = time.perf_counter()
-        if self.state == "wait":
-            self.timer.stop()
-            self.state, self.text = "idle", "Too early! Try again."
-        elif self.state == "go":
-            ms = (now - self.t0) * 1000
-            return self.finish("reaction", ms, f"{ms:.0f} ms")
-        elif self.state == "rush":
-            d = e.position() - self.target
-            if d.x() ** 2 + d.y() ** 2 <= 30 ** 2:
-                self.hits += 1
-                if self.hits >= self.TARGETS:
-                    return self.finish("rush", now - self.t0, f"{now - self.t0:.2f} s for {self.TARGETS} targets")
-                self.place()
-        self.update()
-
-    def paintEvent(self, _):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.setPen(Qt.NoPen)
-        p.setBrush(QColor({"wait": "#5a2630", "go": "#1f7a55"}.get(self.state, ui.BG)))
-        p.drawRoundedRect(self.rect(), 14, 14)
-        p.setPen(QColor(ui.TEXT))
-        if self.state == "rush":
-            p.setFont(QFont("Segoe UI", 12))
-            p.drawText(16, 28, f"{self.hits} / {self.TARGETS}")
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(ui.WARN))
-            p.drawEllipse(self.target, 26, 26)
-            p.setBrush(QColor(ui.BG))
-            p.drawEllipse(self.target, 10, 10)
-        else:
-            p.setFont(QFont("Segoe UI", 22, QFont.Bold))
-            p.drawText(self.rect(), Qt.AlignCenter, self.text)
+from .games import Arena
 
 
 class HomePage(ui.Page):
@@ -117,10 +38,27 @@ class HomePage(ui.Page):
         self.body.addWidget(ui.card(self.badge_title, self.badge_holder))
 
         self.arena = Arena(self)
-        self.scores = ui.muted()
-        self.body.addWidget(ui.card(
-            self.arena, ui.row(ui.button("Reaction test", self.arena.reaction, "big"),
-                               ui.button("Target rush", self.arena.rush, "big")), self.scores, heading="Break time"))
+        picks = QWidget()
+        g = QGridLayout(picks)
+        g.setContentsMargins(0, 0, 0, 0)
+        g.setHorizontalSpacing(12)
+        g.setVerticalSpacing(6)
+        self.scores = {}
+        for i, (game, name, how) in enumerate(logic.GAMES):
+            b = ui.button(name, partial(self.play, game), "primary")
+            b.setToolTip(how)
+            self.scores[game] = ui.muted()
+            self.scores[game].setAlignment(Qt.AlignHCenter | Qt.AlignTop)
+            self.scores[game].setContentsMargins(0, 0, 0, 8)
+            g.addWidget(b, i // 3 * 2, i % 3)
+            g.addWidget(self.scores[game], i // 3 * 2 + 1, i % 3)
+            g.setColumnStretch(i % 3, 1)
+        self.body.addWidget(ui.card(self.arena, picks, heading="Break time"))
+
+    def play(self, game):
+        """Starts a game, with the whole canvas in view."""
+        self.findChild(QScrollArea).ensureWidgetVisible(self.arena, 0, 12)
+        getattr(self.arena, game)()
 
     def refresh(self):
         name = profile.name(self.db)
@@ -149,8 +87,9 @@ class HomePage(ui.Page):
             w = ui.label(text, 14, ui.TEXT if got else ui.MUTED)
             w.setContentsMargins(6, 8, 6, 8)
             self.badges.addWidget(w, i // 4, i % 4)
-        r, t = logic.best(self.db, "reaction"), logic.best(self.db, "rush")
-        self.scores.setText(f"Best reaction: {f'{r:.0f} ms' if r else 'none yet'}    Best target rush: {f'{t:.2f} s' if t else 'none yet'}")
+        for game, line in self.scores.items():
+            score = logic.best(self.db, game)
+            line.setText(f"{'Record' if game in logic.RECORDS else 'Best'}: {logic.score_text(game, score)}" if score else "Not played yet")
 
 
 from .tiles import WIDGETS  # noqa: E402

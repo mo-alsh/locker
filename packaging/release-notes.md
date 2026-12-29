@@ -1,4 +1,13 @@
-## What's new in 1.1.7
+## What's new in 1.1.8
+
+Ten new break games at the bottom of the Home page, twelve in all.
+
+- **Endless games, where you chase your own record:** Lane runner, Gap flyer and Tower stack. They keep getting harder until you crash.
+- **Games with levels, scored by the highest one you reach:** Number hunt, Memory tiles, Odd one out, Repeat the order, Follow the dots and Quick sums.
+- **Colour match:** pick the colour a word is written in, against the clock.
+- Reaction test and Target rush show a live timer.
+
+## New in 1.1.7
 
 - **Text extractor reads Arabic:** Arabic, English and lines that mix both. Arabic needs to be added in Windows Settings > Time & language > Language.
 

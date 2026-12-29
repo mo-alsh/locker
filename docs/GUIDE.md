@@ -225,6 +225,32 @@ selected items). **Background** tints every panel and the notch. **Pick any colo
 - **Countdowns:** name an exam or deadline, pick its date and time, and click **Start countdown**. The next one
   shows on the notch's Main page in days and hours, and turns red as it gets close.
 
+### Break games
+
+At the bottom of the **Home** page. Each keeps your best score: your best time, the highest level you reached, or your record.
+Games where time counts show it live.
+
+- **Reaction test:** click as soon as it turns green.
+- **Target rush:** hit 15 targets as fast as you can.
+- **Number hunt:** click the numbers in order before time runs out. The board grows with the levels, and a mistake
+  takes 2 seconds off.
+- **Colour match:** pick the colour the word is written in, not the word itself. A mistake adds 2 seconds.
+- **Memory tiles:** remember which tiles light up, then click them. Each level adds one, and a wrong tile ends the game.
+- **Odd one out:** find the tile with a slightly different shade. It gets harder to see every level, and a
+  wrong tile ends the game.
+- **Repeat the order:** watch tiles light up one by one, then click them in the same order. Each level adds one.
+- **Follow the dots:** keep your eyes on the green dots while all the dots move, then click the ones you followed.
+- **Quick sums:** three sums a level, against the clock. They get harder.
+
+Three more are endless. They keep getting harder until you crash, and you try to beat your own record. Press
+**Space** or click to start, and again to play another round. **P** pauses, and so does clicking somewhere else.
+
+- **Lane runner:** run down three lanes and pick up coins (5 points each). **← →** change lane, **↑** jumps over the low orange
+  bars and **↓** ducks under the high blue ones. Go round the red blocks.
+- **Gap flyer:** press **Space** or click to flap through the gaps. They get smaller and faster, and later they move.
+- **Tower stack:** press **Space** or click to drop each block on the last one. What hangs over is cut off. Three perfect
+  drops in a row start giving you some width back.
+
 ## 12. PC Cleaner
 
 ![PC Cleaner](screenshots/app-cleaner.png)

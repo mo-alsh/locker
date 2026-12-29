@@ -27,6 +27,23 @@ def quote(today=None):
     return QUOTES[(today or date.today()).toordinal() % len(QUOTES)]
 
 
+GAMES = [                                             # (id, name, how to play)
+    ("reaction", "Reaction test", "Click as soon as it turns green"),
+    ("rush", "Target rush", "Hit 15 targets as fast as you can"),
+    ("hunt", "Number hunt", "Click the numbers in order before time runs out. The board grows with the levels"),
+    ("colours", "Colour match", "Pick the colour the word is written in, not the word. A mistake adds 2 seconds"),
+    ("memory", "Memory tiles", "Remember which tiles light up. One more every level"),
+    ("odd_game", "Odd one out", "Find the tile with a slightly different shade. It gets harder to see every level"),
+    ("order_game", "Repeat the order", "Watch the tiles light up, then click them in the same order. One more every level"),
+    ("dots_game", "Follow the dots", "Keep your eyes on the green dots while they all move, then click them"),
+    ("sums", "Quick sums", "Three sums a level, against the clock. They get harder"),
+    ("runner", "Lane runner", "Dodge, jump and duck as far as you can. It gets faster and faster"),
+    ("flyer", "Gap flyer", "Flap through the gaps. They get smaller, faster and then start to move"),
+    ("tower", "Tower stack", "Drop each block on the last one. What hangs over is cut off"),
+]
+RECORDS = {"runner": "point", "flyer": "gate", "tower": "block"}     # one run until you crash, and what its score counts
+HIGHER = {"hunt", "memory", "odd_game", "order_game", "dots_game", "sums", *RECORDS}     # more is better, unlike a time
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS game_scores(id INTEGER PRIMARY KEY, game TEXT, score REAL, day TEXT);
 CREATE TABLE IF NOT EXISTS badges(id TEXT PRIMARY KEY, day TEXT);
@@ -47,7 +64,14 @@ def save_score(db, game, score):
 
 
 def best(db, game):
-    return db.value("SELECT MIN(score) FROM game_scores WHERE game=?", (game,))
+    pick = "MAX" if game in HIGHER else "MIN"
+    return db.value(f"SELECT {pick}(score) FROM game_scores WHERE game=?", (game,))
+
+
+def score_text(game, score):
+    if game in RECORDS:
+        return f"{score:.0f} {RECORDS[game]}{'' if round(score) == 1 else 's'}"
+    return f"level {score:.0f}" if game in HIGHER else f"{score:.0f} ms" if game == "reaction" else f"{score:.2f} s"
 
 
 def badge_list(db):
